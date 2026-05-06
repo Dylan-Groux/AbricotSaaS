@@ -1,0 +1,9 @@
+node_modules
+.next
+dist
+public
+*.min.js
+package-lock.json
+
+# Fichier qui note les cas particuliers du comportement de notre API
+src/lib/schemas/_README.md
