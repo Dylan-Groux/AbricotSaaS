@@ -15,6 +15,9 @@ dist-ssr
 .env
 /docs
 
+/.next
+.next
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
