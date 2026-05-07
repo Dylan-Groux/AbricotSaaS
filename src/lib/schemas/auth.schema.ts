@@ -46,6 +46,13 @@ export const UpdatedUserSchema = z.object({
 
 export type UpdatedUser = z.infer<typeof UpdatedUserSchema>
 
+export const LoginFormSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(1),
+})
+
+export type LoginForm = z.infer<typeof LoginFormSchema>
+
 //--------------------------Enveloppes de réponse------------------------------
 
 /**
