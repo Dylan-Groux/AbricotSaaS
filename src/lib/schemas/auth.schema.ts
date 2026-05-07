@@ -46,12 +46,17 @@ export const UpdatedUserSchema = z.object({
 
 export type UpdatedUser = z.infer<typeof UpdatedUserSchema>
 
-export const LoginFormSchema = z.object({
+/**
+ * Schéma pour les données d'identification utilisées lors de l'inscription et de la connexion,
+ * @endpoint : `POST /auth/register` (data), `POST /auth/login` (data)
+ * @info : Register demande name? cependant la maquette ne permet pas de saisir le name lors de l'inscription, le backend gère en cas de champs vide.
+ */
+export const AuthCredentialsSchema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
 })
 
-export type LoginForm = z.infer<typeof LoginFormSchema>
+export type AuthCredentials = z.infer<typeof AuthCredentialsSchema>
 
 //--------------------------Enveloppes de réponse------------------------------
 

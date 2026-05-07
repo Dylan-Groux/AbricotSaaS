@@ -4,12 +4,12 @@ import { useState } from 'react'
 
 import { login } from '../services/authService'
 
-import type { LoginForm } from '@/lib/schemas/auth.schema'
+import type { AuthCredentials } from '@/lib/schemas/auth.schema'
 
-import { LoginFormSchema } from '@/lib/schemas/auth.schema'
+import { AuthCredentialsSchema } from '@/lib/schemas/auth.schema'
 
 interface UseLoginReturn {
-  handleLogin: (data: LoginForm) => Promise<void>
+  handleLogin: (data: AuthCredentials) => Promise<void>
   error: string | null
   isLoading: boolean
 }
@@ -23,11 +23,11 @@ export function useLogin(): UseLoginReturn {
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
 
-  async function handleLogin(raw: LoginForm): Promise<void> {
+  async function handleLogin(raw: AuthCredentials): Promise<void> {
     setIsLoading(true)
     setError(null)
 
-    const parsed = LoginFormSchema.safeParse(raw)
+    const parsed = AuthCredentialsSchema.safeParse(raw)
     if (!parsed.success) {
       setError('Email ou mot de passe invalide')
       setIsLoading(false)
