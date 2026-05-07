@@ -1,77 +1,57 @@
-# React + TypeScript + Next.JS
+# Frontend — Gestion de projets
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Application web de gestion de projets développée avec **Next.js**, **React 19** et **TypeScript**.
 
-Currently, two official plugins are available:
+---
 
-## React Compiler
+## Stack technique
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Catégorie  | Technologie                                |
+| ---------- | ------------------------------------------ |
+| Framework  | Next.js 16 (App Router)                    |
+| UI         | React 19                                   |
+| Langage    | TypeScript strict                          |
+| Validation | Zod — schémas runtime + inférence de types |
+| Qualité    | ESLint · Prettier · Husky                  |
+| CI         | GitHub Actions                             |
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Architecture
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Le projet suit une organisation par **feature** (`auth`, `projects`, `tasks`, `dashboard`). Chaque feature encapsule ses propres composants, hooks et services — rien ne fuit à l'extérieur sans passer par un `index.ts`.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Les appels HTTP sont centralisés dans `src/services/api.ts` et validés systématiquement par des schémas Zod avant d'atteindre les hooks. Les hooks métier (`useLogin`, `useRegister`…) ne contiennent aucune logique de présentation.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+---
+
+## Système de notifications
+
+L'application dispose d'un système de toasts global basé sur **React Context + Reducer + Portal** — sans dépendance externe. Il supporte quatre niveaux (`error`, `success`, `info`, `warning`), l'auto-dismiss configurable et les animations d'entrée/sortie.
+
+→ Documentation détaillée : [`docs/toast-notification-system.md`](docs/toast-notification-system.md)
+
+---
+
+## Qualité & CI
+
+- **ESLint** — zéro warning toléré (`--max-warnings 0`)
+- **Prettier** — formatage vérifié à chaque commit
+- **Husky** — pre-commit (lint + format) · pre-push (build)
+- **GitHub Actions** — pipeline CI sur chaque push
+
+→ [`docs/github-action-ci.md`](docs/github-action-ci.md) · [`docs/husky-guide.md`](docs/husky-guide.md)
+
+---
+
+## Commandes
+
+```bash
+npm run dev          # Démarrage en développement
+npm run build        # Build de production
+npm run lint         # Analyse ESLint
+npm run format       # Formatage Prettier
+npm run ci:local     # Lint + format check + build (équivalent CI)
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-✅ Zod → validation runtime + typage inféré depuis le backend
-✅ TypeScript → typage statique strict
-✅ ESLint → qualité du code (no-any, eqeqeq, no-unused-vars...)
-✅ Prettier → formatage automatique
-✅ Husky → pre-commit (lint-staged) + pre-push (build)
-✅ npm run build → build passe (Exit Code 0)
+---
