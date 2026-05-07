@@ -6,11 +6,11 @@ import { login } from '../services/authService'
 
 import type { AuthCredentials } from '@/lib/schemas/auth.schema'
 
+import { useToast } from '@/hooks/useToast'
 import { AuthCredentialsSchema } from '@/lib/schemas/auth.schema'
 
 interface UseLoginReturn {
   handleLogin: (data: AuthCredentials) => Promise<void>
-  error: string | null
   isLoading: boolean
 }
 
@@ -20,29 +20,29 @@ interface UseLoginReturn {
  */
 export function useLogin(): UseLoginReturn {
   const router = useRouter()
-  const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const { toastError, toastSuccess } = useToast()
 
   async function handleLogin(raw: AuthCredentials): Promise<void> {
     setIsLoading(true)
-    setError(null)
 
     const parsed = AuthCredentialsSchema.safeParse(raw)
     if (!parsed.success) {
-      setError('Email ou mot de passe invalide')
+      toastError('Email ou mot de passe invalide')
       setIsLoading(false)
       return
     }
 
     try {
       await login(parsed.data)
+      toastSuccess('Connexion réussie')
       router.push('/dashboard')
     } catch {
-      setError('Email ou mot de passe incorrect')
+      toastError('Email ou mot de passe incorrect')
     } finally {
       setIsLoading(false)
     }
   }
 
-  return { handleLogin, error, isLoading }
+  return { handleLogin, isLoading }
 }

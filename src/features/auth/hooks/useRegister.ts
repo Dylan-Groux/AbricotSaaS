@@ -6,11 +6,11 @@ import { register } from '../services/authService'
 
 import type { AuthCredentials } from '@/lib/schemas/auth.schema'
 
+import { useToast } from '@/hooks/useToast'
 import { AuthCredentialsSchema } from '@/lib/schemas/auth.schema'
 
 interface UseRegisterReturn {
   handleRegister: (data: AuthCredentials) => Promise<void>
-  error: string | null
   isLoading: boolean
 }
 
@@ -20,29 +20,29 @@ interface UseRegisterReturn {
  */
 export function useRegister(): UseRegisterReturn {
   const router = useRouter()
-  const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const { toastError, toastSuccess } = useToast()
 
   async function handleRegister(raw: AuthCredentials): Promise<void> {
     setIsLoading(true)
-    setError(null)
 
     const parsed = AuthCredentialsSchema.safeParse(raw)
     if (!parsed.success) {
-      setError('Email ou mot de passe invalide')
+      toastError('Email ou mot de passe invalide')
       setIsLoading(false)
       return
     }
 
     try {
       await register(parsed.data)
+      toastSuccess('Inscription réussie')
       router.push('/dashboard')
     } catch {
-      setError('Email ou mot de passe incorrect')
+      toastError('Email ou mot de passe incorrect')
     } finally {
       setIsLoading(false)
     }
   }
 
-  return { handleRegister, error, isLoading }
+  return { handleRegister, isLoading }
 }
