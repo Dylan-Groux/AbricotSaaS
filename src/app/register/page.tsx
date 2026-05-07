@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useRegister } from '@/features/auth/hooks/useRegister'
 
 export default function RegisterPage() {
-  const { handleRegister, error, isLoading } = useRegister()
+  const { handleRegister, isLoading } = useRegister()
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -33,8 +33,6 @@ export default function RegisterPage() {
                 <label htmlFor="password">Mot de passe</label>
                 <input type="password" id="password" name="password" required />
               </div>
-
-              {error && <p className="form-error">{error}</p>}
 
               <button className="submit-button" type="submit" disabled={isLoading}>
                 {isLoading ? 'Inscription...' : "S'inscrire"}

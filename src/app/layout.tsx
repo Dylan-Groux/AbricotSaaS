@@ -1,5 +1,8 @@
 import type { Metadata } from 'next'
+
 import './globals.css'
+import { ToastContainer } from '@/components/ui/toast/ToastContainer'
+import { ToastProvider } from '@/store/ToastContext'
 
 export const metadata: Metadata = {
   title: 'Dev React P10',
@@ -9,7 +12,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr">
-      <body>{children}</body>
+      <body>
+        <ToastProvider>
+          {children}
+          <ToastContainer />
+        </ToastProvider>
+      </body>
     </html>
   )
 }
