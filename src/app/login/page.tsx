@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useLogin } from '@/features/auth/hooks/useLogin'
 
 export default function LoginPage() {
-  const { handleLogin, error, isLoading } = useLogin()
+  const { handleLogin, isLoading } = useLogin()
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -33,8 +33,6 @@ export default function LoginPage() {
                 <label htmlFor="password">Mot de passe</label>
                 <input type="password" id="password" name="password" required />
               </div>
-
-              {error && <p className="form-error">{error}</p>}
 
               <button className="submit-button" type="submit" disabled={isLoading}>
                 {isLoading ? 'Connexion...' : 'Se connecter'}
