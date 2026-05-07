@@ -1,4 +1,4 @@
-import type { AuthResponseData, LoginForm } from '@/lib/schemas/auth.schema'
+import type { AuthResponseData, AuthCredentials } from '@/lib/schemas/auth.schema'
 
 import { AuthResponseDataSchema } from '@/lib/schemas/auth.schema'
 import { apiPost } from '@/services/api'
@@ -13,6 +13,14 @@ import { apiPost } from '@/services/api'
  * Connecte un utilisateur avec ses identifiants.
  * @endpoint POST /api/auth/login
  */
-export async function login(credentials: LoginForm): Promise<AuthResponseData> {
+export async function login(credentials: AuthCredentials): Promise<AuthResponseData> {
   return apiPost('/api/auth/login', credentials, AuthResponseDataSchema)
+}
+
+/**
+ * Permet l'inscription d'un nouvelle utilisateur.
+ * @endpoint POST /api/auth/register
+ */
+export async function register(data: AuthCredentials): Promise<AuthResponseData> {
+  return apiPost('/api/auth/register', data, AuthResponseDataSchema)
 }
