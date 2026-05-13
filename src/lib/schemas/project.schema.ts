@@ -43,7 +43,7 @@ export const ProjectSchema = z.object({
   members: z.array(ProjectMemberSchema), // Liste des contributeurs du projet/admins
   _count: z.object({
     tasks: z.number(),
-    comments: z.number(), // Le nombre de tâches dans ce projet.
+    comments: z.number().optional(), // Le nombre de tâches dans ce projet.
   }),
   // Selon notre endpoint userRole n'est pas toujours présent -> optional() et nullable() pour couvrir tous les cas
   userRole: z.string().nullable().optional(),

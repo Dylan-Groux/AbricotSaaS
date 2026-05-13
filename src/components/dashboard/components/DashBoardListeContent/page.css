@@ -1,0 +1,256 @@
+.button-row {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  padding: 0 60px;
+}
+
+.type-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: row;
+  gap: 10px;
+  width: 111px;
+  height: 45px;
+  opacity: 1;
+  border-radius: 8px;
+  padding: 14px 16px;
+  background-color: #ffffff;
+  border: none;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #d3590b;
+}
+
+.type-button img,
+.type-button svg {
+  width: 16px;
+  height: 16px;
+  position: relative;
+}
+
+.type-button:hover {
+  background-color: #ffe8d9;
+}
+
+.listing-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 63px auto;
+  row-gap: 24px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  margin-left: 60px;
+  margin-right: 60px;
+  margin-top: 20px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  padding: 30px 60px;
+}
+
+.listing-header-left,
+.listing-header-right {
+  align-self: center;
+}
+
+.listing-header-left h2 {
+  font-family: 'Manrope', sans-serif;
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: 0;
+  color: #1f1f1f;
+  margin: 0;
+}
+
+.listing-header-left p {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 2;
+  letter-spacing: 0;
+  color: #6b7280;
+  margin: 0;
+}
+
+.search-form {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.search-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 357px;
+  height: 63px;
+}
+
+.search-wrapper input {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  padding: 23px 32px;
+  padding-right: 56px;
+  border: 1px solid #e5e7eb;
+  background-color: #ffffff;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #4b5563;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.search-wrapper input::placeholder {
+  color: #4b5563;
+}
+
+.search-icon {
+  position: absolute;
+  right: 16px;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.listing-data {
+  grid-column: 1 / -1;
+}
+
+.listing-data ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.project-card {
+  width: 100%;
+  min-height: 162px;
+  border-radius: 10px;
+  padding: 25px 40px;
+  border: 1px solid #e5e7eb;
+  background-color: #ffffff;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto auto;
+  gap: 4px 24px;
+}
+
+.card-title {
+  grid-column: 1;
+  grid-row: 1;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 600;
+  font-size: 18px;
+  color: #1f1f1f;
+  margin: 0;
+}
+
+.card-description {
+  grid-column: 1;
+  grid-row: 2;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  color: #6b7280;
+  margin-top: -5px;
+}
+
+.card-meta {
+  grid-column: 1;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 13px;
+  color: #9ca3af;
+  margin: 0;
+}
+
+.card-meta-unit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.card-status {
+  grid-column: 2;
+  grid-row: 1;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  width: 75px;
+  height: 25px;
+  border-radius: 50px;
+  padding: 4px 16px;
+  align-self: start;
+  justify-self: end;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+}
+
+.card-status--todo {
+  background-color: #ffe0e0;
+  color: #c0392b;
+}
+
+.card-status--in-progress {
+  background-color: #fff0d7;
+  color: #d3590b;
+}
+
+.card-status--done {
+  background-color: #f1fff7;
+  color: #27ae60;
+}
+
+.card-status--cancelled {
+  background-color: #f3f4f6;
+  color: #6b7280;
+}
+
+.card-action {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-action button {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: #ffffff;
+  background-color: #1f1f1f;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  width: 121px;
+  height: 50px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.card-action button:hover {
+  background-color: #ffffff;
+  color: #d3590b;
+  border: 1px solid #d3590b;
+}
