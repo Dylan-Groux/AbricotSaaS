@@ -4,7 +4,11 @@
   padding: 0;
 }
 
-html,
+html {
+  height: 100%;
+  overflow-y: scroll; /* reserve scrollbar space permanently → no layout shift on navbar */
+}
+
 body {
   height: 100%;
   background-color: #f9fafb;

@@ -55,6 +55,7 @@ export default function LoginPage() {
             alt="Illustration de la page de connexion"
             width={600}
             height={400}
+            priority
           />
         </div>
       </div>

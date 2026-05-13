@@ -1,6 +1,9 @@
 'use client'
+import { useState } from 'react'
+
 import type { ProjectEmbeddedTask } from '@/lib/schemas/dashboard.schema'
 import type { TaskStatus } from '@/lib/schemas/task.schema'
+
 import './page.css'
 
 interface DashboardListeContentProps {
@@ -8,85 +11,170 @@ interface DashboardListeContentProps {
   isLoading: boolean
 }
 
+type ViewMode = 'list' | 'kanban'
+
 const STATUS_LABELS: Record<TaskStatus, string> = {
   TODO: 'À faire',
   IN_PROGRESS: 'En cours',
   DONE: 'Terminée',
-  CANCELLED: 'Annulée',
 }
 
 const STATUS_CLASSES: Record<TaskStatus, string> = {
   TODO: 'card-status card-status--todo',
   IN_PROGRESS: 'card-status card-status--in-progress',
   DONE: 'card-status card-status--done',
-  CANCELLED: 'card-status card-status--cancelled',
 }
 
+const KANBAN_COLUMNS: TaskStatus[] = ['TODO', 'IN_PROGRESS', 'DONE']
+
 export function DashboardListeContent({ tasks, isLoading }: DashboardListeContentProps) {
+  const [viewMode, setViewMode] = useState<ViewMode>(() => {
+    // Lazy initializer : lit localStorage une seule fois, au montage.
+    // Retourne 'list' si rien n'est sauvegardé (première visite ou localStorage vidé).
+    return (localStorage.getItem('dashboardViewMode') as ViewMode) ?? 'list'
+  })
+
+  function handleViewChange(mode: ViewMode) {
+    localStorage.setItem('dashboardViewMode', mode)
+    setViewMode(mode)
+  }
+
+  const tasksByStatus = tasks.reduce<Record<TaskStatus, ProjectEmbeddedTask[]>>(
+    (acc, task) => {
+      acc[task.status].push(task)
+      return acc
+    },
+    { TODO: [], IN_PROGRESS: [], DONE: [] },
+  )
+
   return (
     <section className="dashboard-list">
+      {/* Boutons de changement de vue */}
       <div className="button-row">
-        <button className="type-button">
+        <button
+          className={viewMode === 'list' ? 'type-button type-button--active' : 'type-button'}
+          onClick={() => handleViewChange('list')}
+        >
           <img src="./images/dashboard/listing.png" alt="Icône Liste" />
           <span>Liste</span>
         </button>
-        <button className="type-button">
+        <button
+          className={viewMode === 'kanban' ? 'type-button type-button--active' : 'type-button'}
+          onClick={() => handleViewChange('kanban')}
+        >
           <img src="./images/dashboard/kanban.png" alt="Icône Kanban" />
           <span>Kanban</span>
         </button>
       </div>
-      <div className="listing-cards">
-        <div className="listing-header-left">
-          <h2>Mes tâches assignées</h2>
-          <p>Par ordre de priorité</p>
+
+      {/* Vue liste */}
+      {viewMode === 'list' && (
+        <div className="listing-cards">
+          <div className="listing-header-left">
+            <h2>Mes tâches assignées</h2>
+            <p>Par ordre de priorité</p>
+          </div>
+          <div className="listing-header-right">
+            <form className="search-form">
+              <div className="search-wrapper">
+                <input type="text" placeholder="Rechercher une tâche..." />
+                <img
+                  src="./images/dashboard/search.png"
+                  alt="Loupe de recherche"
+                  className="search-icon"
+                />
+              </div>
+            </form>
+          </div>
+
+          <div className="listing-data">
+            {isLoading && <p>Chargement...</p>}
+            <ul>
+              {tasks.map((task) => (
+                <li key={task.id} className="project-card">
+                  <strong className="card-title">{task.title}</strong>
+                  <span className="card-description">{task.description ?? '—'}</span>
+                  <div className="card-meta">
+                    <span className="card-meta-unit">
+                      <img src="./images/dashboard/projects.png" alt="Icône Projet" />
+                      {task.project?.name ?? '—'}
+                    </span>
+                    <p> | </p>
+                    <span className="card-meta-unit">
+                      <img src="./images/dashboard/date.png" alt="Icône Calendrier" />
+                      {task.createdAt.toLocaleDateString('fr-FR', {
+                        day: 'numeric',
+                        month: 'long',
+                      })}{' '}
+                    </span>
+                    <p> | </p>
+                    <span className="card-meta-unit">
+                      <img src="./images/dashboard/comments.png" alt="Icône Commentaires" />
+                      {task.comments.length}
+                    </span>
+                  </div>
+                  <span className={STATUS_CLASSES[task.status]}>{STATUS_LABELS[task.status]}</span>
+                  <div className="card-action">
+                    <button type="button">Voir</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <div className="listing-header-right">
-          <form className="search-form">
-            <div className="search-wrapper">
-              <input type="text" placeholder="Rechercher une tâche..." />
-              <img
-                src="./images/dashboard/search.png"
-                alt="Loupe de recherche"
-                className="search-icon"
-              />
-            </div>
-          </form>
-        </div>
-        <div className="listing-data">
+      )}
+
+      {/* Vue Kanban */}
+      {viewMode === 'kanban' && (
+        <div className="listing-cards-kanban">
           {isLoading && <p>Chargement...</p>}
-          <ul>
-            {tasks.map((task) => (
-              <li key={task.id} className="project-card">
-                <strong className="card-title">{task.title}</strong>
-                <span className="card-description">{task.description ?? '—'}</span>
-                <div className="card-meta">
-                  <span className="card-meta-unit">
-                    <img src="./images/dashboard/projects.png" alt="Icône Projet" />
-                    {task.project?.name ?? '—'}
-                  </span>
-                  <p> | </p>
-                  <span className="card-meta-unit">
-                    <img src="./images/dashboard/date.png" alt="Icône Calendrier" />
-                    {task.createdAt.toLocaleDateString('fr-FR', {
-                      day: 'numeric',
-                      month: 'long',
-                    })}{' '}
-                  </span>
-                  <p> | </p>
-                  <span className="card-meta-unit">
-                    <img src="./images/dashboard/comments.png" alt="Icône Commentaires" />
-                    {task.comments.length}
-                  </span>
-                </div>
-                <span className={STATUS_CLASSES[task.status]}>{STATUS_LABELS[task.status]}</span>
-                <div className="card-action">
-                  <button type="button">Voir</button>
-                </div>
-              </li>
-            ))}
-          </ul>
+          {KANBAN_COLUMNS.map((status) => (
+            <div key={status} className="kanban-column">
+              <h3
+                className={`kanban-column-header kanban-column-header--${status.toLowerCase().replace('_', '-')}`}
+              >
+                {STATUS_LABELS[status]}
+                <span className="kanban-column-count">{tasksByStatus[status].length}</span>
+              </h3>
+              <ul className="kanban-column-list">
+                {tasksByStatus[status].map((task) => (
+                  <li key={task.id} className="project-card-kanban">
+                    <strong className="card-title-kanban">{task.title}</strong>
+                    <span
+                      className={`card-status-kanban card-status-kanban--${task.status.toLowerCase().replace('_', '-')}`}
+                    >
+                      {STATUS_LABELS[task.status]}
+                    </span>
+                    <span className="card-description-kanban">{task.description ?? '—'}</span>
+                    <div className="card-meta-kanban">
+                      <span className="card-meta-unit-kanban">
+                        <img src="./images/dashboard/projects.png" alt="Icône Projet" />
+                        {task.project?.name ?? '—'}
+                      </span>
+                      <p> | </p>
+                      <span className="card-meta-unit-kanban">
+                        <img src="./images/dashboard/date.png" alt="Icône Calendrier" />
+                        {task.createdAt.toLocaleDateString('fr-FR', {
+                          day: 'numeric',
+                          month: 'long',
+                        })}
+                      </span>
+                      <p> | </p>
+                      <span className="card-meta-unit-kanban">
+                        <img src="./images/dashboard/comments.png" alt="Icône Commentaires" />
+                        {task.comments.length}
+                      </span>
+                    </div>
+                    <div className="card-action-kanban">
+                      <button type="button">Voir</button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
-      </div>
+      )}
     </section>
   )
 }

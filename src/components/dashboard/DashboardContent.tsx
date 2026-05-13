@@ -14,13 +14,13 @@ export function DashboardContent() {
   })
 
   return (
-    <main>
+    <div>
       <DashboardHeaderContent
         isLoading={isLoading}
         isCreating={isCreating}
         onCreateProject={handleCreate}
       />
       <DashboardListeContent tasks={tasks} isLoading={isLoadingTasks} />
-    </main>
+    </div>
   )
 }
