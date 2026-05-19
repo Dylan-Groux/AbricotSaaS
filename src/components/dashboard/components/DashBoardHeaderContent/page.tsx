@@ -1,16 +1,15 @@
 'use client'
 
 import { useCurrentUser } from '@/features/auth/hooks/useCurrentUser'
+import { useCreateProject } from '@/features/hooks/useCreateProject'
+import { useProjects } from '@/features/hooks/useProjects'
 import './page.css'
 
-interface DashboardHeaderContentProps {
-  isLoading: boolean
-  isCreating: boolean
-  onCreateProject: (name: string, description: string) => void
-}
-
-export function DashboardHeaderContent(props: DashboardHeaderContentProps) {
-  const { isLoading, isCreating, onCreateProject } = props
+export function DashboardHeaderContent() {
+  const { setProjects, isLoading } = useProjects()
+  const { handleCreate, isLoading: isCreating } = useCreateProject((newProject) => {
+    setProjects((prev) => [newProject, ...prev])
+  })
   const { firstName, lastName } = useCurrentUser()
 
   return (
@@ -23,7 +22,7 @@ export function DashboardHeaderContent(props: DashboardHeaderContentProps) {
       </div>
       <div className="dashboard-header-actions">
         <button
-          onClick={() => onCreateProject('Nouveau projet', 'Description du projet')}
+          onClick={() => handleCreate('Nouveau projet', 'Description du projet')}
           disabled={isCreating}
           className="dashboard-header-button"
         >

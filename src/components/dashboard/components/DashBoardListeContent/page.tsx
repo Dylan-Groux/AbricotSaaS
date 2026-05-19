@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 import type { ProjectEmbeddedTask } from '@/lib/schemas/dashboard.schema'
 import type { TaskStatus } from '@/lib/schemas/task.schema'
@@ -34,17 +34,21 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
     return (localStorage.getItem('dashboardViewMode') as ViewMode) ?? 'list'
   })
 
-  function handleViewChange(mode: ViewMode) {
+  const handleViewChange = useCallback((mode: ViewMode) => {
     localStorage.setItem('dashboardViewMode', mode)
     setViewMode(mode)
-  }
+  }, [])
 
-  const tasksByStatus = tasks.reduce<Record<TaskStatus, ProjectEmbeddedTask[]>>(
-    (acc, task) => {
-      acc[task.status].push(task)
-      return acc
-    },
-    { TODO: [], IN_PROGRESS: [], DONE: [] },
+  const tasksByStatus = useMemo(
+    () =>
+      tasks.reduce<Record<TaskStatus, ProjectEmbeddedTask[]>>(
+        (acc, task) => {
+          acc[task.status].push(task)
+          return acc
+        },
+        { TODO: [], IN_PROGRESS: [], DONE: [] },
+      ),
+    [tasks],
   )
 
   return (

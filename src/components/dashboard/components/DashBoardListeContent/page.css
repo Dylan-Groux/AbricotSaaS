@@ -417,3 +417,117 @@
   color: #d3590b;
   border: 1px solid #d3590b;
 }
+
+/* ─── Responsive ─────────────────────────────────────────── */
+
+/* Tablette (≤ 1024px) */
+@media (max-width: 1024px) {
+  .button-row {
+    padding: 0 32px;
+  }
+
+  .listing-cards {
+    margin-left: 24px;
+    margin-right: 24px;
+    padding: 24px 32px;
+  }
+
+  .search-wrapper {
+    width: 260px;
+  }
+
+  .listing-cards-kanban {
+    grid-template-columns: repeat(2, 1fr);
+    margin-left: 16px;
+    margin-right: 16px;
+    padding: 20px 24px;
+  }
+
+  .card-action-kanban button {
+    padding: 12px 24px;
+  }
+}
+
+/* Mobile (≤ 768px) */
+@media (max-width: 768px) {
+  .button-row {
+    padding: 0 16px;
+  }
+
+  /* — Vue liste — */
+
+  .listing-cards {
+    grid-template-columns: 1fr;
+    margin-left: 12px;
+    margin-right: 12px;
+    padding: 16px;
+  }
+
+  .listing-header-right {
+    justify-self: stretch;
+  }
+
+  .search-form {
+    justify-content: flex-start;
+    margin-top: 0;
+  }
+
+  .search-wrapper {
+    width: 100%;
+  }
+
+  .project-card {
+    grid-template-columns: 1fr;
+    padding: 16px 20px;
+  }
+
+  .card-title {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .card-description {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .card-meta {
+    grid-column: 1;
+    grid-row: 3;
+    flex-wrap: wrap;
+  }
+
+  .card-status {
+    grid-column: 1;
+    grid-row: 4;
+    justify-self: start;
+  }
+
+  .card-action {
+    grid-column: 1;
+    grid-row: 5;
+    justify-content: flex-start;
+  }
+
+  .card-action button {
+    width: 100%;
+  }
+
+  /* — Vue kanban — */
+
+  .listing-cards-kanban {
+    grid-template-columns: 1fr;
+    margin-left: 12px;
+    margin-right: 12px;
+    padding: 16px;
+  }
+
+  .project-card-kanban {
+    padding: 14px 16px;
+  }
+
+  .card-action-kanban button {
+    padding: 10px 24px;
+    width: 100%;
+  }
+}

@@ -20,6 +20,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const { token } = useAuth()
   const router = useRouter()
 
+  //TODO : Overkill le useEffect pour la redirection
   useEffect(() => {
     if (!token) {
       router.replace('/login')

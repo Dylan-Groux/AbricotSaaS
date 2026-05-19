@@ -24,3 +24,24 @@
 .dashboard-header-text p {
   line-height: 2;
 }
+
+/* ─── Responsive ─────────────────────────────────────────── */
+
+@media (max-width: 1024px) {
+  .dashboard-header {
+    padding: 40px 32px;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-header {
+    grid-template-columns: 1fr;
+    padding: 24px 16px;
+    gap: 16px;
+  }
+
+  .dashboard-header-button {
+    margin-right: 0;
+    width: 100%;
+  }
+}

@@ -77,13 +77,8 @@ export type ProjectStatus = 'TODO' | 'IN_PROGRESS' | 'DONE'
  */
 export function deriveProjectStatus(tasks: ProjectEmbeddedTask[]): ProjectStatus {
   if (tasks.length === 0) return 'TODO'
-
-  // On ignore les tâches annulées pour le calcul
-  const activeTasks = tasks.filter((t) => t.status !== 'CANCELLED')
-
-  if (activeTasks.length === 0) return 'DONE' // toutes annulées → considéré terminé
-  if (activeTasks.some((t) => t.status === 'IN_PROGRESS')) return 'IN_PROGRESS'
-  if (activeTasks.every((t) => t.status === 'DONE')) return 'DONE'
+  if (tasks.some((t) => t.status === 'IN_PROGRESS')) return 'IN_PROGRESS'
+  if (tasks.every((t) => t.status === 'DONE')) return 'DONE'
   return 'TODO'
 }
 
