@@ -8,7 +8,14 @@ export default function NavBar() {
   return (
     <nav className="navbar">
       <div className="navbar__logo">
-        <Image src="/images/Logo.png" alt="Logo de l'entreprise" width={147} height={18} priority />
+        <Image
+          src="/images/Logo.png"
+          alt="Logo de l'entreprise"
+          width={147}
+          height={18}
+          priority
+          style={{ height: 'auto' }}
+        />
       </div>
       <div className="navbar__links">
         <Link href="/dashboard" className="navbar__link dashboard-link">

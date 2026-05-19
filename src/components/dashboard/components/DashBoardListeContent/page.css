@@ -1,0 +1,533 @@
+.button-row {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  padding: 0 60px;
+}
+
+.type-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: row;
+  gap: 10px;
+  width: 111px;
+  height: 45px;
+  opacity: 1;
+  border-radius: 8px;
+  padding: 14px 16px;
+  background-color: #ffffff;
+  border: none;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #d3590b;
+}
+
+.type-button img,
+.type-button svg {
+  width: 16px;
+  height: 16px;
+  position: relative;
+}
+
+.type-button:hover {
+  background-color: #ffe8d9;
+}
+
+.type-button--active {
+  background-color: #ffe8d9;
+  font-weight: 600;
+}
+
+.listing-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 63px auto;
+  row-gap: 24px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  margin-left: 60px;
+  margin-right: 60px;
+  margin-top: 20px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  padding: 30px 60px;
+}
+
+.listing-header-left,
+.listing-header-right {
+  align-self: center;
+}
+
+.listing-header-left h2 {
+  font-family: 'Manrope', sans-serif;
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: 0;
+  color: #1f1f1f;
+  margin: 0;
+}
+
+.listing-header-left p {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 2;
+  letter-spacing: 0;
+  color: #6b7280;
+  margin: 0;
+}
+
+.search-form {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.search-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 357px;
+  height: 63px;
+}
+
+.search-wrapper input {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  padding: 23px 32px;
+  padding-right: 56px;
+  border: 1px solid #e5e7eb;
+  background-color: #ffffff;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #4b5563;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.search-wrapper input::placeholder {
+  color: #4b5563;
+}
+
+.search-icon {
+  position: absolute;
+  right: 16px;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.listing-data {
+  grid-column: 1 / -1;
+}
+
+/* Style pour le listings */
+
+.listing-data ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.project-card {
+  width: 100%;
+  min-height: 162px;
+  border-radius: 10px;
+  padding: 25px 40px;
+  border: 1px solid #e5e7eb;
+  background-color: #ffffff;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto auto;
+  gap: 4px 24px;
+}
+
+.card-title {
+  grid-column: 1;
+  grid-row: 1;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 600;
+  font-size: 18px;
+  color: #1f1f1f;
+  margin: 0;
+}
+
+.card-description {
+  grid-column: 1;
+  grid-row: 2;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  color: #6b7280;
+  margin-top: -5px;
+}
+
+.card-meta {
+  grid-column: 1;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 13px;
+  color: #9ca3af;
+  margin: 0;
+}
+
+.card-meta-unit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.card-status {
+  grid-column: 2;
+  grid-row: 1;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  width: 75px;
+  height: 25px;
+  border-radius: 50px;
+  padding: 4px 16px;
+  align-self: start;
+  justify-self: end;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+}
+
+.card-status--todo {
+  background-color: #ffe0e0;
+  color: #c0392b;
+}
+
+.card-status--in-progress {
+  background-color: #fff0d7;
+  color: #d3590b;
+}
+
+.card-status--done {
+  color: #27ae60;
+}
+
+.card-status--cancelled {
+  background-color: #f3f4f6;
+  color: #6b7280;
+}
+
+.card-action {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-action button {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: #ffffff;
+  background-color: #1f1f1f;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  width: 121px;
+  height: 50px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.card-action button:hover {
+  background-color: #ffffff;
+  color: #d3590b;
+  border: 1px solid #d3590b;
+}
+
+/* Style pour le Kanban */
+
+.listing-cards-kanban {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-left: 25px;
+  margin-right: 25px;
+  margin-top: 20px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  padding: 30px 40px;
+  align-items: start;
+}
+
+.kanban-column {
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border-radius: 10px;
+  border: 1px solid #ffe0e0;
+  padding: 16px;
+  gap: 10px;
+  min-height: 200px;
+}
+
+.kanban-column-header {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  border-left: 4px solid transparent;
+}
+
+.kanban-column-count {
+  background-color: rgba(0, 0, 0, 0.08);
+  border-radius: 50px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.kanban-column-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.project-card-kanban {
+  border-radius: 8px;
+  padding: 17px 25px;
+  border: 1px solid #e5e7eb;
+  background-color: #ffffff;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 70% 30%;
+  grid-template-rows: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.card-title-kanban {
+  font-family: 'Manrope', sans-serif;
+  font-weight: 600;
+  font-size: 18px;
+  color: #1f1f1f;
+}
+
+.card-status-kanban {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  width: fit-content;
+  height: 20px;
+  border-radius: 50px;
+  padding: 2px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+}
+
+.card-status-kanban--todo {
+  background-color: #ffe0e0;
+  color: #c0392b;
+}
+
+.card-status-kanban--in-progress {
+  background-color: #fff0d7;
+  color: #d3590b;
+}
+
+.card-status-kanban--done {
+  color: #27ae60;
+}
+
+.card-description-kanban {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  color: #6b7280;
+  margin-top: -20px;
+}
+
+.card-meta-kanban {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  color: #9ca3af;
+  grid-column: 1 / -1;
+  grid-row: 3;
+}
+
+.card-meta-unit-kanban {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.card-action-kanban {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 4px;
+  grid-column: 1 / -1;
+  grid-row: 4;
+}
+
+.card-action-kanban button {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #ffffff;
+  background-color: #1f1f1f;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 15px 46px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.card-action-kanban button:hover {
+  background-color: #ffffff;
+  color: #d3590b;
+  border: 1px solid #d3590b;
+}
+
+/* ─── Responsive ─────────────────────────────────────────── */
+
+/* Tablette (≤ 1024px) */
+@media (max-width: 1024px) {
+  .button-row {
+    padding: 0 32px;
+  }
+
+  .listing-cards {
+    margin-left: 24px;
+    margin-right: 24px;
+    padding: 24px 32px;
+  }
+
+  .search-wrapper {
+    width: 260px;
+  }
+
+  .listing-cards-kanban {
+    grid-template-columns: repeat(2, 1fr);
+    margin-left: 16px;
+    margin-right: 16px;
+    padding: 20px 24px;
+  }
+
+  .card-action-kanban button {
+    padding: 12px 24px;
+  }
+}
+
+/* Mobile (≤ 768px) */
+@media (max-width: 768px) {
+  .button-row {
+    padding: 0 16px;
+  }
+
+  /* — Vue liste — */
+
+  .listing-cards {
+    grid-template-columns: 1fr;
+    margin-left: 12px;
+    margin-right: 12px;
+    padding: 16px;
+  }
+
+  .listing-header-right {
+    justify-self: stretch;
+  }
+
+  .search-form {
+    justify-content: flex-start;
+    margin-top: 0;
+  }
+
+  .search-wrapper {
+    width: 100%;
+  }
+
+  .project-card {
+    grid-template-columns: 1fr;
+    padding: 16px 20px;
+  }
+
+  .card-title {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .card-description {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .card-meta {
+    grid-column: 1;
+    grid-row: 3;
+    flex-wrap: wrap;
+  }
+
+  .card-status {
+    grid-column: 1;
+    grid-row: 4;
+    justify-self: start;
+  }
+
+  .card-action {
+    grid-column: 1;
+    grid-row: 5;
+    justify-content: flex-start;
+  }
+
+  .card-action button {
+    width: 100%;
+  }
+
+  /* — Vue kanban — */
+
+  .listing-cards-kanban {
+    grid-template-columns: 1fr;
+    margin-left: 12px;
+    margin-right: 12px;
+    padding: 16px;
+  }
+
+  .project-card-kanban {
+    padding: 14px 16px;
+  }
+
+  .card-action-kanban button {
+    padding: 10px 24px;
+    width: 100%;
+  }
+}

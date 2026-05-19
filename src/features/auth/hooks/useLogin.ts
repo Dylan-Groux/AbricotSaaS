@@ -8,6 +8,7 @@ import type { AuthCredentials } from '@/lib/schemas/auth.schema'
 
 import { useToast } from '@/hooks/useToast'
 import { AuthCredentialsSchema } from '@/lib/schemas/auth.schema'
+import { useAuth } from '@/store/AuthContext'
 
 interface UseLoginReturn {
   handleLogin: (data: AuthCredentials) => Promise<void>
@@ -22,6 +23,7 @@ export function useLogin(): UseLoginReturn {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
   const { toastError, toastSuccess } = useToast()
+  const { setAuth } = useAuth()
 
   async function handleLogin(raw: AuthCredentials): Promise<void> {
     setIsLoading(true)
@@ -34,7 +36,8 @@ export function useLogin(): UseLoginReturn {
     }
 
     try {
-      await login(parsed.data)
+      const data = await login(parsed.data)
+      setAuth(data.token, data.user)
       toastSuccess('Connexion réussie')
       router.push('/dashboard')
     } catch {

@@ -8,7 +8,7 @@ import { UserSummarySchema } from './auth.schema'
  * Valeurs autorisées pour le statut d'une tâche,
  * @info : Utilisée dans TaskSchema.status et TaskListResponseDataSchema.status .
  */
-export const TaskStatusSchema = z.enum(['TODO', 'IN_PROGRESS', 'DONE', 'CANCELLED'])
+export const TaskStatusSchema = z.enum(['TODO', 'IN_PROGRESS', 'DONE'])
 export type TaskStatus = z.infer<typeof TaskStatusSchema>
 
 /**

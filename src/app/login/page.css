@@ -11,10 +11,6 @@
   --font-size-base: 14px;
 }
 
-main {
-  height: 100vh;
-}
-
 .main {
   display: grid;
   grid-template-columns: 40% 60%;

@@ -18,7 +18,7 @@ import {
 export const DashboardTaskSchema = z.object({
   id: z.string(),
   title: z.string(),
-  desccription: z.string().nullable(),
+  description: z.string().nullable(),
   status: TaskStatusSchema,
   priority: TaskPrioritySchema,
   dueDate: z.string().datetime().pipe(z.coerce.date()).nullable(),
@@ -38,20 +38,72 @@ export const DashboardTaskSchema = z.object({
 export type DashboardTask = z.infer<typeof DashboardTaskSchema>
 
 /**
+ * Schéma allégé pour une tâche telle qu'elle est retournée DANS un projet,
+ * @endpoint : `GET /dashboard/projects-with-tasks` (data.projects[].tasks[])
+ * @info : Dans ce contexte, le backend n'inclut pas `project` (redondant) ni `creatorId`.
+ *         `comments` et `assignees` peuvent être absents → on les met avec des valeurs par défaut.
+ */
+export const ProjectEmbeddedTaskSchema = DashboardTaskSchema.extend({
+  creatorId: z.string().optional(),
+  project: z
+    .object({
+      id: z.string(),
+      name: z.string(),
+      description: z.string().nullable(),
+    })
+    .optional(),
+  assignees: z.array(TaskAssigneeSchema).default([]),
+  comments: z.array(EmbeddedTaskSchema).default([]),
+})
+
+export type ProjectEmbeddedTask = z.infer<typeof ProjectEmbeddedTaskSchema>
+
+//--------------------------Statut dérivé d'un projet------------------------------
+
+/**
+ * Les trois états possibles d'un projet, déduits depuis ses tâches.
+ * Le backend ne renvoie pas de champ "status" sur un projet — on le calcule côté client.
+ */
+export type ProjectStatus = 'TODO' | 'IN_PROGRESS' | 'DONE'
+
+/**
+ * Calcule l'état d'un projet à partir de ses tâches (logique pure, sans effet de bord).
+ *
+ * Règles :
+ *  - Aucune tâche                               → TODO
+ *  - Au moins une tâche IN_PROGRESS             → IN_PROGRESS
+ *  - Toutes les tâches actives (non CANCELLED) sont DONE → DONE
+ *  - Sinon (tâches présentes mais toutes TODO)  → TODO
+ */
+export function deriveProjectStatus(tasks: ProjectEmbeddedTask[]): ProjectStatus {
+  if (tasks.length === 0) return 'TODO'
+  if (tasks.some((t) => t.status === 'IN_PROGRESS')) return 'IN_PROGRESS'
+  if (tasks.every((t) => t.status === 'DONE')) return 'DONE'
+  return 'TODO'
+}
+
+/**
  * Schéma pour un projet avec ses tâches,
  * @endpoint : `GET /dashboard/projects-with-tasks` (data.projects[]) — chaque projet inclut ses tâches assignées à l'utilisateur connecté
- * @info : L'endpoint retounre toute les tâches de l'utilisateur connecté, mais pas toutes les tâches du projet.
+ * @info : L'endpoint retourne toutes les tâches de l'utilisateur connecté, mais pas toutes les tâches du projet.
+ *         Le champ `status` est calculé côté client via `deriveProjectStatus`.
  */
-export const ProjectWithTasksSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  description: z.string().nullable(),
-  createdAt: z.string().datetime().pipe(z.coerce.date()),
-  updatedAt: z.string().datetime().pipe(z.coerce.date()),
-  ownerId: z.string(),
-  owner: UserSummarySchema,
-  tasks: z.array(DashboardTaskSchema),
-})
+export const ProjectWithTasksSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    description: z.string().nullable(),
+    createdAt: z.string().datetime().pipe(z.coerce.date()),
+    updatedAt: z.string().datetime().pipe(z.coerce.date()),
+    ownerId: z.string(),
+    owner: UserSummarySchema,
+    tasks: z.array(ProjectEmbeddedTaskSchema),
+  })
+  .transform((project) => ({
+    ...project,
+    // status est injecté automatiquement lors du parsing — pas besoin de le calculer ailleurs
+    status: deriveProjectStatus(project.tasks),
+  }))
 
 export type ProjectWithTasks = z.infer<typeof ProjectWithTasksSchema>
 
