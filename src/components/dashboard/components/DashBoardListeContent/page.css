@@ -142,7 +142,7 @@
   gap: 12px;
 }
 
-.project-card {
+.dashboard-card {
   width: 100%;
   min-height: 162px;
   border-radius: 10px;
@@ -155,7 +155,7 @@
   gap: 4px 24px;
 }
 
-.card-title {
+.dashboard-card-title {
   grid-column: 1;
   grid-row: 1;
   font-family: 'Manrope', sans-serif;
@@ -165,7 +165,7 @@
   margin: 0;
 }
 
-.card-description {
+.dashboard-card-description {
   grid-column: 1;
   grid-row: 2;
   font-family: 'Inter', sans-serif;
@@ -175,7 +175,7 @@
   margin-top: -5px;
 }
 
-.card-meta {
+.dashboard-card-meta {
   grid-column: 1;
   grid-row: 3;
   display: flex;
@@ -188,13 +188,13 @@
   margin: 0;
 }
 
-.card-meta-unit {
+.dashboard-card-meta-unit {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.card-status {
+.dashboard-card-status {
   grid-column: 2;
   grid-row: 1;
   font-family: 'Inter', sans-serif;
@@ -213,26 +213,26 @@
   border: none;
 }
 
-.card-status--todo {
+.dashboard-card-status--todo {
   background-color: #ffe0e0;
   color: #c0392b;
 }
 
-.card-status--in-progress {
+.dashboard-card-status--in-progress {
   background-color: #fff0d7;
   color: #d3590b;
 }
 
-.card-status--done {
+.dashboard-card-status--done {
   color: #27ae60;
 }
 
-.card-status--cancelled {
+.dashboard-card-status--cancelled {
   background-color: #f3f4f6;
   color: #6b7280;
 }
 
-.card-action {
+.dashboard-card-action {
   grid-column: 2;
   grid-row: 2 / 4;
   display: flex;
@@ -240,7 +240,7 @@
   justify-content: center;
 }
 
-.card-action button {
+.dashboard-card-action button {
   font-family: 'Inter', sans-serif;
   font-weight: 500;
   font-size: 14px;
@@ -255,7 +255,7 @@
   box-sizing: border-box;
 }
 
-.card-action button:hover {
+.dashboard-card-action button:hover {
   background-color: #ffffff;
   color: #d3590b;
   border: 1px solid #d3590b;
@@ -317,7 +317,7 @@
   gap: 8px;
 }
 
-.project-card-kanban {
+.dashboard-card-kanban {
   border-radius: 8px;
   padding: 17px 25px;
   border: 1px solid #e5e7eb;
@@ -329,14 +329,14 @@
   gap: 6px;
 }
 
-.card-title-kanban {
+.dashboard-card-title-kanban {
   font-family: 'Manrope', sans-serif;
   font-weight: 600;
   font-size: 18px;
   color: #1f1f1f;
 }
 
-.card-status-kanban {
+.dashboard-card-status-kanban {
   font-family: 'Inter', sans-serif;
   font-weight: 500;
   font-size: 14px;
@@ -350,21 +350,21 @@
   justify-self: end;
 }
 
-.card-status-kanban--todo {
+.dashboard-card-status-kanban--todo {
   background-color: #ffe0e0;
   color: #c0392b;
 }
 
-.card-status-kanban--in-progress {
+.dashboard-card-status-kanban--in-progress {
   background-color: #fff0d7;
   color: #d3590b;
 }
 
-.card-status-kanban--done {
+.dashboard-card-status-kanban--done {
   color: #27ae60;
 }
 
-.card-description-kanban {
+.dashboard-card-description-kanban {
   font-family: 'Inter', sans-serif;
   font-weight: 400;
   font-size: 14px;
@@ -372,7 +372,7 @@
   margin-top: -20px;
 }
 
-.card-meta-kanban {
+.dashboard-card-meta-kanban {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -385,13 +385,13 @@
   grid-row: 3;
 }
 
-.card-meta-unit-kanban {
+.dashboard-card-meta-unit-kanban {
   display: flex;
   align-items: center;
   gap: 9px;
 }
 
-.card-action-kanban {
+.dashboard-card-action-kanban {
   display: flex;
   justify-content: flex-start;
   margin-top: 4px;
@@ -399,7 +399,7 @@
   grid-row: 4;
 }
 
-.card-action-kanban button {
+.dashboard-card-action-kanban button {
   font-family: 'Inter', sans-serif;
   font-weight: 500;
   font-size: 16px;
@@ -412,7 +412,7 @@
   white-space: nowrap;
 }
 
-.card-action-kanban button:hover {
+.dashboard-card-action-kanban button:hover {
   background-color: #ffffff;
   color: #d3590b;
   border: 1px solid #d3590b;
@@ -476,40 +476,40 @@
     width: 100%;
   }
 
-  .project-card {
+  .dashboard-card {
     grid-template-columns: 1fr;
     padding: 16px 20px;
   }
 
-  .card-title {
+  .dashboard-card-title {
     grid-column: 1;
     grid-row: 1;
   }
 
-  .card-description {
+  .dashboard-card-description {
     grid-column: 1;
     grid-row: 2;
   }
 
-  .card-meta {
+  .dashboard-card-meta {
     grid-column: 1;
     grid-row: 3;
     flex-wrap: wrap;
   }
 
-  .card-status {
+  .dashboard-card-status {
     grid-column: 1;
     grid-row: 4;
     justify-self: start;
   }
 
-  .card-action {
+  .dashboard-card-action {
     grid-column: 1;
     grid-row: 5;
     justify-content: flex-start;
   }
 
-  .card-action button {
+  .dashboard-card-action button {
     width: 100%;
   }
 
