@@ -6,9 +6,11 @@ import React, { useState } from 'react'
 import type { ProjectDetailDTO, ProjectDetailTaskDTO } from '@/features/projects/projectDetail.dto'
 
 import { CommentsThread } from '@/components/ui/comments/CommentsThread'
+import { CreateTaskModal } from '@/components/ui/tasks/CreateTaskModal'
 import { TaskActionsMenu } from '@/components/ui/tasks/TaskActionsMenu'
 import { ViewToggle } from '@/components/ui/ViewToggle/ViewToggle'
 import { useProjectDetail } from '@/features/projects/hooks/useProjectDetail'
+import { toProjectDetailTaskDTO } from '@/features/projects/projectDetail.dto'
 import { useAuth } from '@/store/AuthContext'
 import { getInitials } from '@/utils/getInitials'
 import './page.css'
@@ -54,12 +56,14 @@ function IconSearch() {
 function TaskCard({
   projectId,
   task,
+  members,
   currentUser,
   onTaskUpdated,
   onTaskDeleted,
 }: {
   projectId: string
   task: DetailTask
+  members: ProjectDetailDTO['members']
   currentUser: { id: string; name: string | null; email: string } | null
   onTaskUpdated: (task: ProjectDetailTaskDTO) => void
   onTaskDeleted: (taskId: string) => void
@@ -109,6 +113,7 @@ function TaskCard({
       <TaskActionsMenu
         projectId={projectId}
         task={task}
+        members={members}
         onTaskUpdated={onTaskUpdated}
         onTaskDeleted={onTaskDeleted}
       />
@@ -128,19 +133,19 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
   const [activeView, setActiveView] = useState<'liste' | 'calendrier'>('liste')
   const [statusFilter, setStatusFilter] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+  const [createdTasks, setCreatedTasks] = useState<Record<string, ProjectDetailTaskDTO>>({})
   const [updatedTasks, setUpdatedTasks] = useState<Record<string, ProjectDetailTaskDTO>>({})
   const [deletedTaskIds, setDeletedTaskIds] = useState<string[]>([])
 
-  const tasks =
-    detail?.tasks
-      .filter((task) => !deletedTaskIds.includes(task.id))
-      .map((task) => updatedTasks[task.id] ?? task) ?? []
+  const taskMap = new Map<string, DetailTask>()
+  detail?.tasks.forEach((task) => taskMap.set(task.id, task))
+  Object.values(createdTasks).forEach((task) => taskMap.set(task.id, task))
+  Object.values(updatedTasks).forEach((task) => taskMap.set(task.id, task))
+  deletedTaskIds.forEach((taskId) => taskMap.delete(taskId))
+  const tasks = Array.from(taskMap.values())
 
-  const myTasks: DetailTask[] = user
-    ? tasks.filter((t) => t.assignees.some((a) => a.id === user.id))
-    : []
-
-  const filteredTasks = myTasks.filter((t) => {
+  const filteredTasks = tasks.filter((t) => {
     if (statusFilter && t.status !== statusFilter) return false
     if (searchQuery && !t.title.toLowerCase().includes(searchQuery.toLowerCase())) return false
     return true
@@ -169,6 +174,16 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
       delete nextTasks[taskId]
       return nextTasks
     })
+  }
+
+  function handleTaskCreated(createdTask: DetailTask) {
+    setCreatedTasks((currentTasks) => ({ ...currentTasks, [createdTask.id]: createdTask }))
+    setUpdatedTasks((currentTasks) => {
+      const nextTasks = { ...currentTasks }
+      delete nextTasks[createdTask.id]
+      return nextTasks
+    })
+    setDeletedTaskIds((currentIds) => currentIds.filter((id) => id !== createdTask.id))
   }
 
   return (
@@ -204,7 +219,11 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
           </div>
 
           <div className="pd__header-actions">
-            <button type="button" className="pd__btn pd__btn--outline">
+            <button
+              type="button"
+              className="pd__btn pd__btn--outline"
+              onClick={() => setIsCreateModalOpen(true)}
+            >
               Créer une tâche
             </button>
             <button type="button" className="pd__btn pd__btn--primary">
@@ -300,6 +319,7 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
                 key={task.id}
                 projectId={projectId}
                 task={task}
+                members={members}
                 currentUser={user}
                 onTaskUpdated={handleTaskUpdated}
                 onTaskDeleted={handleTaskDeleted}
@@ -309,6 +329,13 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
         </div>
       </div>{' '}
       {/* fin pd__main */}
+      <CreateTaskModal
+        projectId={projectId}
+        isOpen={isCreateModalOpen}
+        members={members}
+        onClose={() => setIsCreateModalOpen(false)}
+        onCreated={(task) => handleTaskCreated(toProjectDetailTaskDTO(task))}
+      />
     </div>
   )
 }

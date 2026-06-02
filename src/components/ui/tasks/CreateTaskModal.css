@@ -1,0 +1,243 @@
+.create-task-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(2px);
+}
+
+.create-task-modal__panel {
+  width: min(720px, 100%);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  border-radius: 18px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  box-shadow: 0 24px 70px rgba(2, 6, 23, 0.26);
+  padding: 1.25rem;
+  margin-top: 0;
+  overscroll-behavior: contain;
+}
+
+.create-task-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.create-task-modal__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.create-task-modal__subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.82rem;
+  color: #6b7280;
+}
+
+.create-task-modal__close {
+  border: none;
+  background: #f3f4f6;
+  color: #6b7280;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.create-task-modal__form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.create-task-modal__field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.create-task-modal__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.create-task-modal__input,
+.create-task-modal__textarea,
+.create-task-modal__select {
+  width: 100%;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  color: #111827;
+  font: inherit;
+  padding: 0.78rem 0.9rem;
+  box-sizing: border-box;
+}
+
+.create-task-modal__textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.create-task-modal__input:focus,
+.create-task-modal__textarea:focus,
+.create-task-modal__select:focus {
+  outline: 2px solid #e8540b;
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.create-task-modal__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.create-task-modal__members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.create-task-modal__member {
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  background: #fff;
+  padding: 0.45rem 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.create-task-modal__member:hover:not(:disabled) {
+  border-color: #fed7aa;
+  background: #fff7ed;
+}
+
+.create-task-modal__member--active {
+  border-color: #fdba74;
+  background: #fff7ed;
+}
+
+.create-task-modal__member-name {
+  font-size: 0.78rem;
+  color: #111827;
+  font-weight: 500;
+}
+
+.create-task-modal__member-role {
+  font-size: 0.7rem;
+  color: #9ca3af;
+}
+
+.create-task-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+}
+
+.create-task-modal__btn {
+  min-width: 120px;
+  height: 44px;
+  border-radius: 12px;
+  padding: 0 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.create-task-modal__btn--ghost {
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  color: #374151;
+}
+
+.create-task-modal__btn--ghost:hover:not(:disabled) {
+  background: #f9fafb;
+}
+
+.create-task-modal__btn--primary {
+  border: 1px solid #e8540b;
+  background: #e8540b;
+  color: #fff;
+}
+
+.create-task-modal__btn--primary:hover:not(:disabled) {
+  background: #c94509;
+  border-color: #c94509;
+}
+
+.create-task-modal__btn:disabled,
+.create-task-modal__close:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 767px) {
+  .create-task-modal {
+    align-items: flex-end;
+    padding: 0.5rem;
+  }
+
+  .create-task-modal__panel {
+    width: 100%;
+    max-height: 92dvh;
+    padding: 1rem;
+    border-radius: 16px 16px 10px 10px;
+  }
+
+  .create-task-modal__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .create-task-modal__actions {
+    flex-direction: column-reverse;
+  }
+
+  .create-task-modal__btn {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .create-task-modal__header {
+    gap: 0.75rem;
+  }
+
+  .create-task-modal__title {
+    font-size: 1rem;
+  }
+
+  .create-task-modal__input,
+  .create-task-modal__textarea,
+  .create-task-modal__select {
+    padding: 0.72rem 0.82rem;
+  }
+
+  .create-task-modal__members {
+    gap: 0.45rem;
+  }
+}

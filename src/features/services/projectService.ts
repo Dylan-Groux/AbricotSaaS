@@ -1,3 +1,5 @@
+import type { CreateTaskInputDTO } from '@/features/projects/taskCreate.dto'
+import type { UpdateTaskInputDTO } from '@/features/projects/taskUpdate.dto'
 import type { Comment } from '@/lib/schemas/comment.schema'
 import type { Project } from '@/lib/schemas/project.schema'
 import type { Task } from '@/lib/schemas/task.schema'
@@ -51,6 +53,13 @@ export async function createProject(data: {
   return apiPost('/api/projects', data, ProjectResponseDataSchema)
 }
 
+export async function createTask(
+  projectId: string,
+  data: CreateTaskInputDTO,
+): Promise<{ task: Task }> {
+  return apiPost(`/api/projects/${projectId}/tasks`, data, TaskResponseDataSchema)
+}
+
 /**
  * Crée un commentaire sur une tâche donnée.
  * @param projectId l'identifiant du projet parent
@@ -74,13 +83,7 @@ export async function createTaskComment(
 export async function updateTask(
   projectId: string,
   taskId: string,
-  data: {
-    title: string
-    description: string | null
-    status: Task['status']
-    priority: Task['priority']
-    dueDate: string | null
-  },
+  data: UpdateTaskInputDTO,
 ): Promise<{ task: Task }> {
   return apiPut(`/api/projects/${projectId}/tasks/${taskId}`, data, TaskResponseDataSchema)
 }

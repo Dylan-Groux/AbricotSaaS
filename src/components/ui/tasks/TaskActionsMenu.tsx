@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-import type { ProjectDetailDTO } from '@/features/projects/projectDetail.dto'
+import type { ProjectDetailDTO, ProjectDetailTaskDTO } from '@/features/projects/projectDetail.dto'
+import type { UpdateTaskFormDTO } from '@/features/projects/taskUpdate.dto'
 
 import { toProjectDetailTaskDTO } from '@/features/projects/projectDetail.dto'
+import { toUpdateTaskInputDTO } from '@/features/projects/taskUpdate.dto'
 import { deleteTask, updateTask } from '@/features/services/projectService'
 import { useToast } from '@/hooks/useToast'
 import './TaskActionsMenu.css'
@@ -14,7 +16,8 @@ type DetailTask = ProjectDetailDTO['tasks'][number]
 interface TaskActionsMenuProps {
   projectId: string
   task: DetailTask
-  onTaskUpdated: (task: DetailTask) => void
+  members: ProjectDetailDTO['members']
+  onTaskUpdated: (task: ProjectDetailTaskDTO) => void
   onTaskDeleted: (taskId: string) => void
 }
 
@@ -54,6 +57,7 @@ function PencilIcon() {
 export function TaskActionsMenu({
   projectId,
   task,
+  members,
   onTaskUpdated,
   onTaskDeleted,
 }: TaskActionsMenuProps) {
@@ -61,9 +65,24 @@ export function TaskActionsMenu({
   const [isEditing, setIsEditing] = useState(false)
   const [title, setTitle] = useState(task.title)
   const [description, setDescription] = useState(task.description ?? '')
+  const [status, setStatus] = useState(task.status)
+  const [dueDate, setDueDate] = useState(
+    task.dueDate ? task.dueDate.toISOString().slice(0, 10) : '',
+  )
+  const [assigneeIds, setAssigneeIds] = useState<string[]>(
+    task.assignees.map((assignee) => assignee.id),
+  )
   const [isSubmitting, setIsSubmitting] = useState(false)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const { toastError, toastSuccess } = useToast()
+
+  function toggleAssignee(memberId: string) {
+    setAssigneeIds((currentIds) =>
+      currentIds.includes(memberId)
+        ? currentIds.filter((currentId) => currentId !== memberId)
+        : [...currentIds, memberId],
+    )
+  }
 
   useEffect(() => {
     if (!isOpen) return
@@ -116,13 +135,16 @@ export function TaskActionsMenu({
 
     setIsSubmitting(true)
     try {
-      const { task: updatedTask } = await updateTask(projectId, task.id, {
+      const payload = toUpdateTaskInputDTO({
         title: trimmedTitle,
-        description: trimmedDescription || null,
-        status: task.status,
+        description: trimmedDescription,
+        status,
         priority: task.priority,
-        dueDate: task.dueDate ? task.dueDate.toISOString() : null,
-      })
+        dueDate,
+        assigneeIds,
+      } satisfies UpdateTaskFormDTO)
+
+      const { task: updatedTask } = await updateTask(projectId, task.id, payload)
 
       onTaskUpdated(toProjectDetailTaskDTO(updatedTask))
       setIsEditing(false)
@@ -138,12 +160,18 @@ export function TaskActionsMenu({
   function handleCancel() {
     setTitle(task.title)
     setDescription(task.description ?? '')
+    setStatus(task.status)
+    setDueDate(task.dueDate ? task.dueDate.toISOString().slice(0, 10) : '')
+    setAssigneeIds(task.assignees.map((assignee) => assignee.id))
     setIsEditing(false)
   }
 
   function handleEditStart() {
     setTitle(task.title)
     setDescription(task.description ?? '')
+    setStatus(task.status)
+    setDueDate(task.dueDate ? task.dueDate.toISOString().slice(0, 10) : '')
+    setAssigneeIds(task.assignees.map((assignee) => assignee.id))
     setIsEditing(true)
   }
 
@@ -219,6 +247,66 @@ export function TaskActionsMenu({
                   placeholder="Description de la tâche"
                   disabled={isSubmitting}
                 />
+              </div>
+
+              <div className="task-actions__grid">
+                <div className="task-actions__field">
+                  <label className="task-actions__label" htmlFor={`task-status-${task.id}`}>
+                    Statut
+                  </label>
+                  <select
+                    id={`task-status-${task.id}`}
+                    className="task-actions__input"
+                    value={status}
+                    onChange={(event) => setStatus(event.target.value as DetailTask['status'])}
+                    disabled={isSubmitting}
+                  >
+                    <option value="TODO">À faire</option>
+                    <option value="IN_PROGRESS">En cours</option>
+                    <option value="DONE">Terminée</option>
+                  </select>
+                </div>
+
+                <div className="task-actions__field">
+                  <label className="task-actions__label" htmlFor={`task-due-date-${task.id}`}>
+                    Échéance
+                  </label>
+                  <input
+                    id={`task-due-date-${task.id}`}
+                    type="date"
+                    className="task-actions__input"
+                    value={dueDate}
+                    onChange={(event) => setDueDate(event.target.value)}
+                    disabled={isSubmitting}
+                  />
+                </div>
+              </div>
+
+              <div className="task-actions__field">
+                <p className="task-actions__label">Assignés</p>
+                <div className="task-actions__members">
+                  {members.map((member) => {
+                    const isSelected = assigneeIds.includes(member.id)
+
+                    return (
+                      <button
+                        key={member.id}
+                        type="button"
+                        className={`task-actions__member${isSelected ? ' task-actions__member--active' : ''}`}
+                        onClick={() => toggleAssignee(member.id)}
+                        disabled={isSubmitting}
+                        aria-pressed={isSelected}
+                      >
+                        <span className="task-actions__member-name">
+                          {member.name ?? member.email}
+                        </span>
+                        <span className="task-actions__member-role">
+                          {member.isOwner ? 'Propriétaire' : 'Membre'}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
 
               <div className="task-actions__footer">
