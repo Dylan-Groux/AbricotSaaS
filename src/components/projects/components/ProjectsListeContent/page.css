@@ -5,6 +5,22 @@
   padding: 32px 60px;
 }
 
+/* Lien englobant la carte — supprime le style <a> par défaut */
+.project-card-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  border-radius: 16px;
+}
+
+.project-card-link:hover .project-card {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
 /* ── Card ── */
 .project-card {
   width: 380px;

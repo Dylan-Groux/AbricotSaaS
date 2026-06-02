@@ -1,0 +1,314 @@
+'use client'
+import Image from 'next/image'
+import Link from 'next/link'
+import React, { useState } from 'react'
+
+import type { ProjectDetailDTO, ProjectDetailTaskDTO } from '@/features/projects/projectDetail.dto'
+
+import { CommentsThread } from '@/components/ui/comments/CommentsThread'
+import { TaskActionsMenu } from '@/components/ui/tasks/TaskActionsMenu'
+import { ViewToggle } from '@/components/ui/ViewToggle/ViewToggle'
+import { useProjectDetail } from '@/features/projects/hooks/useProjectDetail'
+import { useAuth } from '@/store/AuthContext'
+import { getInitials } from '@/utils/getInitials'
+import './page.css'
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+type DetailTask = ProjectDetailDTO['tasks'][number]
+
+const STATUS_LABELS: Record<string, string> = {
+  TODO: 'À faire',
+  IN_PROGRESS: 'En cours',
+  DONE: 'Terminée',
+}
+
+// ─── Icônes inline ────────────────────────────────────────────────────────────
+
+function IconCalendar() {
+  return <Image src="/images/dashboard/date.png" alt="" width={14} height={14} aria-hidden="true" />
+}
+
+function IconSearch() {
+  return (
+    <svg
+      className="pd__search-icon"
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="8" />
+      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+    </svg>
+  )
+}
+
+// ─── TaskCard ─────────────────────────────────────────────────────────────────
+
+function TaskCard({
+  projectId,
+  task,
+  currentUser,
+  onTaskUpdated,
+  onTaskDeleted,
+}: {
+  projectId: string
+  task: DetailTask
+  currentUser: { id: string; name: string | null; email: string } | null
+  onTaskUpdated: (task: ProjectDetailTaskDTO) => void
+  onTaskDeleted: (taskId: string) => void
+}) {
+  return (
+    <div className="pd-task">
+      <div className="pd-task__content">
+        <div className="pd-task__header">
+          <strong className="pd-task__title">{task.title}</strong>
+          <span
+            className={`pd-task__status-badge pd-task__status-badge--${task.status.toLowerCase().replace('_', '-')}`}
+          >
+            {STATUS_LABELS[task.status]}
+          </span>
+        </div>
+
+        {task.description && <p className="pd-task__desc">{task.description}</p>}
+
+        {task.dueDate && (
+          <div className="pd-task__due">
+            <IconCalendar />
+            Échéance&nbsp;:{' '}
+            {task.dueDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}
+          </div>
+        )}
+
+        {task.assignees.length > 0 && (
+          <div className="pd-task__assignees">
+            <span className="pd-task__assignees-label">Assigné à&nbsp;:</span>
+            {task.assignees.map((a) => (
+              <span key={a.id} className="pd-task__assignee-chip">
+                <span className="pd-task__avatar">{getInitials(a.name, a.email)}</span>
+                <span className="pd-task__assignee-name">{a.name ?? a.email}</span>
+              </span>
+            ))}
+          </div>
+        )}
+
+        <CommentsThread
+          projectId={projectId}
+          taskId={task.id}
+          comments={task.comments}
+          currentUser={currentUser}
+        />
+      </div>
+
+      <TaskActionsMenu
+        projectId={projectId}
+        task={task}
+        onTaskUpdated={onTaskUpdated}
+        onTaskDeleted={onTaskDeleted}
+      />
+    </div>
+  )
+}
+
+// ─── Composant principal ──────────────────────────────────────────────────────
+
+interface ProjectDetailContentProps {
+  projectId: string
+}
+
+export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
+  const { detail, isLoading } = useProjectDetail(projectId)
+  const { user } = useAuth()
+  const [activeView, setActiveView] = useState<'liste' | 'calendrier'>('liste')
+  const [statusFilter, setStatusFilter] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [updatedTasks, setUpdatedTasks] = useState<Record<string, ProjectDetailTaskDTO>>({})
+  const [deletedTaskIds, setDeletedTaskIds] = useState<string[]>([])
+
+  const tasks =
+    detail?.tasks
+      .filter((task) => !deletedTaskIds.includes(task.id))
+      .map((task) => updatedTasks[task.id] ?? task) ?? []
+
+  const myTasks: DetailTask[] = user
+    ? tasks.filter((t) => t.assignees.some((a) => a.id === user.id))
+    : []
+
+  const filteredTasks = myTasks.filter((t) => {
+    if (statusFilter && t.status !== statusFilter) return false
+    if (searchQuery && !t.title.toLowerCase().includes(searchQuery.toLowerCase())) return false
+    return true
+  })
+
+  if (isLoading) {
+    return <p className="pd__loading">Chargement du projet…</p>
+  }
+
+  if (!detail) {
+    return <p className="pd__error">Projet introuvable.</p>
+  }
+
+  const members = detail.members
+
+  function handleTaskUpdated(task: ProjectDetailTaskDTO) {
+    setUpdatedTasks((currentTasks) => ({ ...currentTasks, [task.id]: task }))
+  }
+
+  function handleTaskDeleted(taskId: string) {
+    setDeletedTaskIds((currentIds) =>
+      currentIds.includes(taskId) ? currentIds : [...currentIds, taskId],
+    )
+    setUpdatedTasks((currentTasks) => {
+      const nextTasks = { ...currentTasks }
+      delete nextTasks[taskId]
+      return nextTasks
+    })
+  }
+
+  return (
+    <div className="pd">
+      {/* ── Retour ─────────────────────────────────────────────────────────── */}
+      <Link href="/projects" className="pd__back" aria-label="Retour aux projets">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+      </Link>
+      <div className="pd__main">
+        {/* ── Header ─────────────────────────────────────────────────────────── */}
+        <div className="pd__header-card">
+          <div className="pd__header-left">
+            <div className="pd__title-row">
+              <h1 className="pd__title">{detail.name}</h1>
+              <button type="button" className="pd__modifier-btn">
+                Modifier
+              </button>
+            </div>
+            {detail.description && <p className="pd__description">{detail.description}</p>}
+          </div>
+
+          <div className="pd__header-actions">
+            <button type="button" className="pd__btn pd__btn--outline">
+              Créer une tâche
+            </button>
+            <button type="button" className="pd__btn pd__btn--primary">
+              <span aria-hidden="true">+</span>&nbsp;IA
+            </button>
+          </div>
+        </div>
+
+        {/* ── Contributors ───────────────────────────────────────────────────── */}
+        <div className="pd__contributors">
+          <span className="pd__contributors-label">
+            <strong>Contributeurs&nbsp;</strong>
+            {members.length} personne{members.length > 1 ? 's' : ''}
+          </span>
+
+          <div className="pd__contributors-list">
+            {members.map((m) => (
+              <div key={m.id} className="pd__contributor-chip">
+                <span
+                  className={`pd__contributor-avatar${m.isOwner ? ' pd__contributor-avatar--owner' : ''}`}
+                >
+                  {getInitials(m.name, m.email)}
+                </span>
+                <span
+                  className={`pd__contributor-role${m.isOwner ? ' pd__contributor-role--owner' : ''}`}
+                >
+                  {m.isOwner ? 'Propriétaire' : (m.name ?? m.email)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ── Tasks ──────────────────────────────────────────────────────────── */}
+        <div className="pd__tasks-card">
+          <div className="pd__tasks-header">
+            <div className="pd__tasks-title-group">
+              <h2 className="pd__tasks-title">Tâches</h2>
+              <span className="pd__tasks-subtitle">Par ordre de priorité</span>
+            </div>
+
+            <div className="pd__tasks-controls">
+              {/* Toggle liste / calendrier */}
+              <ViewToggle
+                size="lg"
+                options={[
+                  { value: 'liste', label: 'Liste', iconSrc: '/images/dashboard/listing.png' },
+                  {
+                    value: 'calendrier',
+                    label: 'Calendrier',
+                    iconSrc: '/images/dashboard/kanban.png',
+                  },
+                ]}
+                value={activeView}
+                onChange={setActiveView}
+              />
+
+              {/* Filtre statut */}
+              <select
+                className="pd__status-filter"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                aria-label="Filtrer par statut"
+              >
+                <option value="">Statut</option>
+                <option value="TODO">À faire</option>
+                <option value="IN_PROGRESS">En cours</option>
+                <option value="DONE">Terminée</option>
+              </select>
+
+              {/* Recherche */}
+              <div className="pd__search">
+                <input
+                  type="text"
+                  className="pd__search-input"
+                  placeholder="Rechercher une tâche"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  aria-label="Rechercher une tâche"
+                />
+                <IconSearch />
+              </div>
+            </div>
+          </div>
+
+          {/* Liste des tâches */}
+          <div className="pd__tasks-list">
+            {filteredTasks.length === 0 && (
+              <p className="pd__tasks-empty">Aucune tâche ne correspond à votre recherche.</p>
+            )}
+            {filteredTasks.map((task) => (
+              <TaskCard
+                key={task.id}
+                projectId={projectId}
+                task={task}
+                currentUser={user}
+                onTaskUpdated={handleTaskUpdated}
+                onTaskDeleted={handleTaskDeleted}
+              />
+            ))}
+          </div>
+        </div>
+      </div>{' '}
+      {/* fin pd__main */}
+    </div>
+  )
+}

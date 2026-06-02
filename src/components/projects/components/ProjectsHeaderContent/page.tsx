@@ -1,13 +1,15 @@
 'use client'
 
 import { useCreateProject } from '@/features/hooks/useCreateProject'
-import { useProjects } from '@/features/hooks/useProjects'
 import './page.css'
 
-export function ProjectsHeaderContent() {
-  const { setProjects, isLoading } = useProjects()
-  const { handleCreate, isLoading: isCreating } = useCreateProject((newProject) => {
-    setProjects((prev) => [newProject, ...prev])
+interface ProjectsHeaderContentProps {
+  onProjectCreated: () => void
+}
+
+export function ProjectsHeaderContent({ onProjectCreated }: ProjectsHeaderContentProps) {
+  const { handleCreate, isLoading: isCreating } = useCreateProject(() => {
+    onProjectCreated()
   })
 
   return (
@@ -24,8 +26,6 @@ export function ProjectsHeaderContent() {
         >
           {isCreating ? 'Création...' : '+ Nouveau projet'}
         </button>
-
-        {isLoading && <p>Chargement...</p>}
       </div>
     </section>
   )

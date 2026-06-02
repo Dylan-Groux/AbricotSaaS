@@ -1,7 +1,11 @@
+import type { Comment } from '@/lib/schemas/comment.schema'
 import type { Project } from '@/lib/schemas/project.schema'
+import type { Task } from '@/lib/schemas/task.schema'
 
+import { CommentResponseDataSchema } from '@/lib/schemas/comment.schema'
 import { ProjectResponseDataSchema, ProjectsResponseDataSchema } from '@/lib/schemas/project.schema'
-import { apiGet, apiPost } from '@/services/api'
+import { TaskListResponseDataSchema, TaskResponseDataSchema } from '@/lib/schemas/task.schema'
+import { apiDelete, apiGet, apiPost, apiPut } from '@/services/api'
 
 /**
  * Récupère tous les projets de l'utilisateur connecté.
@@ -15,6 +19,26 @@ export async function getProjects(): Promise<{
 }
 
 /**
+ * Récupère un projet par son identifiant.
+ * @param id l'identifiant du projet
+ * @returns un objet contenant le projet
+ * @endpoint GET /api/projects/:id
+ */
+export async function getProjectById(id: string): Promise<{ project: Project }> {
+  return apiGet(`/api/projects/${id}`, ProjectResponseDataSchema)
+}
+
+/**
+ * Récupère toutes les tâches d'un projet.
+ * @param projectId l'identifiant du projet
+ * @returns un objet contenant la liste des tâches
+ * @endpoint GET /api/projects/:id/tasks
+ */
+export async function getProjectTasks(projectId: string): Promise<{ tasks: Task[] }> {
+  return apiGet(`/api/projects/${projectId}/tasks`, TaskListResponseDataSchema)
+}
+
+/**
  * Crée un nouveau projet avec les données fournies.
  * @param data les données du projet à créer, incluant le nom et la description
  * @returns un objet contenant le projet créé
@@ -25,4 +49,42 @@ export async function createProject(data: {
   description: string
 }): Promise<{ project: Project }> {
   return apiPost('/api/projects', data, ProjectResponseDataSchema)
+}
+
+/**
+ * Crée un commentaire sur une tâche donnée.
+ * @param projectId l'identifiant du projet parent
+ * @param taskId l'identifiant de la tâche
+ * @param data le contenu du commentaire
+ * @returns le commentaire créé
+ * @endpoint POST /api/projects/:id/tasks/:taskId/comments
+ */
+export async function createTaskComment(
+  projectId: string,
+  taskId: string,
+  data: { content: string },
+): Promise<{ comment: Comment }> {
+  return apiPost(
+    `/api/projects/${projectId}/tasks/${taskId}/comments`,
+    data,
+    CommentResponseDataSchema,
+  )
+}
+
+export async function updateTask(
+  projectId: string,
+  taskId: string,
+  data: {
+    title: string
+    description: string | null
+    status: Task['status']
+    priority: Task['priority']
+    dueDate: string | null
+  },
+): Promise<{ task: Task }> {
+  return apiPut(`/api/projects/${projectId}/tasks/${taskId}`, data, TaskResponseDataSchema)
+}
+
+export async function deleteTask(projectId: string, taskId: string): Promise<void> {
+  return apiDelete(`/api/projects/${projectId}/tasks/${taskId}`)
 }

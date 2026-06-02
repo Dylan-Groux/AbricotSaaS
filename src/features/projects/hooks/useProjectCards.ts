@@ -20,10 +20,14 @@ type FetchProjectsWithTasks = () => Promise<{ projects: ProjectWithTasks[] }>
  * Dépendances injectables du hook.
  * En production : les vrais services sont utilisés par défaut.
  * En test : on injecte des fonctions mock pour isoler le hook du réseau.
+ *
+ * `refreshKey` : chaque fois que ce nombre change, le useEffect se relance
+ * et les données sont re-fetchées. Incrémenté par le parent après une création.
  */
 export interface UseProjectCardsDeps {
   fetchProjects?: FetchProjects
   fetchProjectsWithTasks?: FetchProjectsWithTasks
+  refreshKey?: number
 }
 
 // ─── Hook ────────────────────────────────────────────────────────────────────
@@ -42,6 +46,7 @@ export interface UseProjectCardsDeps {
 export function useProjectCards({
   fetchProjects = getProjects,
   fetchProjectsWithTasks = getProjectsWithTasks,
+  refreshKey = 0,
 }: UseProjectCardsDeps = {}) {
   const [projects, setProjects] = useState<Project[]>([])
   const [projectsWithTasks, setProjectsWithTasks] = useState<ProjectWithTasks[]>([])
@@ -76,7 +81,7 @@ export function useProjectCards({
     return () => {
       cancelled = true
     }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [refreshKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // useMemo : le tableau de DTOs ne se recalcule que si les données brutes changent,
   // pas à chaque re-render du composant parent.

@@ -240,7 +240,8 @@
   justify-content: center;
 }
 
-.dashboard-card-action button {
+.dashboard-card-action button,
+.dashboard-card-action .dashboard-card-voir {
   font-family: 'Inter', sans-serif;
   font-weight: 500;
   font-size: 14px;
@@ -253,9 +254,14 @@
   cursor: pointer;
   white-space: nowrap;
   box-sizing: border-box;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.dashboard-card-action button:hover {
+.dashboard-card-action button:hover,
+.dashboard-card-voir:hover {
   background-color: #ffffff;
   color: #d3590b;
   border: 1px solid #d3590b;
@@ -399,7 +405,8 @@
   grid-row: 4;
 }
 
-.dashboard-card-action-kanban button {
+.dashboard-card-action-kanban button,
+.dashboard-card-action-kanban .dashboard-card-voir {
   font-family: 'Inter', sans-serif;
   font-weight: 500;
   font-size: 16px;
@@ -410,9 +417,14 @@
   padding: 15px 46px;
   cursor: pointer;
   white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.dashboard-card-action-kanban button:hover {
+.dashboard-card-action-kanban button:hover,
+.dashboard-card-action-kanban .dashboard-card-voir:hover {
   background-color: #ffffff;
   color: #d3590b;
   border: 1px solid #d3590b;
@@ -509,7 +521,8 @@
     justify-content: flex-start;
   }
 
-  .dashboard-card-action button {
+  .dashboard-card-action button,
+  .dashboard-card-action .dashboard-card-voir {
     width: 100%;
   }
 

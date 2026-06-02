@@ -1,9 +1,11 @@
 'use client'
+import Link from 'next/link'
 import { useCallback, useMemo, useState } from 'react'
 
 import type { ProjectEmbeddedTask } from '@/lib/schemas/dashboard.schema'
 import type { TaskStatus } from '@/lib/schemas/task.schema'
 
+import { ViewToggle } from '@/components/ui/ViewToggle/ViewToggle'
 import './page.css'
 
 interface DashboardListeContentProps {
@@ -55,20 +57,25 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
     <section className="dashboard-list">
       {/* Boutons de changement de vue */}
       <div className="button-row">
-        <button
-          className={viewMode === 'list' ? 'type-button type-button--active' : 'type-button'}
-          onClick={() => handleViewChange('list')}
-        >
-          <img src="./images/dashboard/listing.png" alt="Icône Liste" />
-          <span>Liste</span>
-        </button>
-        <button
-          className={viewMode === 'kanban' ? 'type-button type-button--active' : 'type-button'}
-          onClick={() => handleViewChange('kanban')}
-        >
-          <img src="./images/dashboard/kanban.png" alt="Icône Kanban" />
-          <span>Kanban</span>
-        </button>
+        <ViewToggle
+          size="lg"
+          options={[
+            {
+              value: 'list',
+              label: 'Liste',
+              iconSrc: '/images/dashboard/listing.png',
+              iconAlt: 'Icône Liste',
+            },
+            {
+              value: 'kanban',
+              label: 'Kanban',
+              iconSrc: '/images/dashboard/kanban.png',
+              iconAlt: 'Icône Kanban',
+            },
+          ]}
+          value={viewMode}
+          onChange={handleViewChange}
+        />
       </div>
 
       {/* Vue liste */}
@@ -119,7 +126,9 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
                   </div>
                   <span className={STATUS_CLASSES[task.status]}>{STATUS_LABELS[task.status]}</span>
                   <div className="dashboard-card-action">
-                    <button type="button">Voir</button>
+                    <Link href={`/projects/${task.projectId}`} className="dashboard-card-voir">
+                      Voir
+                    </Link>
                   </div>
                 </li>
               ))}
@@ -172,7 +181,9 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
                       </span>
                     </div>
                     <div className="dashboard-card-action-kanban">
-                      <button type="button">Voir</button>
+                      <Link href={`/projects/${task.projectId}`} className="dashboard-card-voir">
+                        Voir
+                      </Link>
                     </div>
                   </li>
                 ))}
