@@ -2,6 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react'
 
+import { getEditTasksFields } from './utils/TaskFormConfig'
+import { TaskFormRenderer } from './utils/TaskFormRenderer'
+import { useTaskFormState } from './utils/useTaskFormState'
+
 import type { ProjectDetailDTO, ProjectDetailTaskDTO } from '@/features/projects/projectDetail.dto'
 import type { UpdateTaskFormDTO } from '@/features/projects/taskUpdate.dto'
 
@@ -9,6 +13,7 @@ import { toProjectDetailTaskDTO } from '@/features/projects/projectDetail.dto'
 import { toUpdateTaskInputDTO } from '@/features/projects/taskUpdate.dto'
 import { deleteTask, updateTask } from '@/features/services/projectService'
 import { useToast } from '@/hooks/useToast'
+import './CreateTaskModal.css'
 import './TaskActionsMenu.css'
 
 type DetailTask = ProjectDetailDTO['tasks'][number]
@@ -63,26 +68,23 @@ export function TaskActionsMenu({
 }: TaskActionsMenuProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
-  const [title, setTitle] = useState(task.title)
-  const [description, setDescription] = useState(task.description ?? '')
-  const [status, setStatus] = useState(task.status)
-  const [dueDate, setDueDate] = useState(
-    task.dueDate ? task.dueDate.toISOString().slice(0, 10) : '',
-  )
-  const [assigneeIds, setAssigneeIds] = useState<string[]>(
-    task.assignees.map((assignee) => assignee.id),
-  )
   const [isSubmitting, setIsSubmitting] = useState(false)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const { toastError, toastSuccess } = useToast()
 
-  function toggleAssignee(memberId: string) {
-    setAssigneeIds((currentIds) =>
-      currentIds.includes(memberId)
-        ? currentIds.filter((currentId) => currentId !== memberId)
-        : [...currentIds, memberId],
-    )
+  const memberOptions = members.map((m) => ({ id: m.id, label: m.name ?? m.email }))
+
+  function buildInitialValues() {
+    return {
+      title: task.title,
+      description: task.description ?? '',
+      status: task.status,
+      dueDate: task.dueDate ? task.dueDate.toISOString().slice(0, 10) : '',
+      assigneeIds: task.assignees.map((a) => a.id),
+    }
   }
+
+  const { values, setFieldValue } = useTaskFormState(buildInitialValues())
 
   useEffect(() => {
     if (!isOpen) return
@@ -128,8 +130,8 @@ export function TaskActionsMenu({
 
   async function handleSave(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const trimmedTitle = title.trim()
-    const trimmedDescription = description.trim()
+    const trimmedTitle = (values.title as string).trim()
+    const trimmedDescription = (values.description as string).trim()
 
     if (!trimmedTitle || isSubmitting) return
 
@@ -138,10 +140,10 @@ export function TaskActionsMenu({
       const payload = toUpdateTaskInputDTO({
         title: trimmedTitle,
         description: trimmedDescription,
-        status,
+        status: values.status as UpdateTaskFormDTO['status'],
         priority: task.priority,
-        dueDate,
-        assigneeIds,
+        dueDate: values.dueDate as string,
+        assigneeIds: values.assigneeIds as string[],
       } satisfies UpdateTaskFormDTO)
 
       const { task: updatedTask } = await updateTask(projectId, task.id, payload)
@@ -158,20 +160,22 @@ export function TaskActionsMenu({
   }
 
   function handleCancel() {
-    setTitle(task.title)
-    setDescription(task.description ?? '')
-    setStatus(task.status)
-    setDueDate(task.dueDate ? task.dueDate.toISOString().slice(0, 10) : '')
-    setAssigneeIds(task.assignees.map((assignee) => assignee.id))
+    const initial = buildInitialValues()
+    setFieldValue('title', initial.title)
+    setFieldValue('description', initial.description)
+    setFieldValue('status', initial.status)
+    setFieldValue('dueDate', initial.dueDate)
+    setFieldValue('assigneeIds', initial.assigneeIds)
     setIsEditing(false)
   }
 
   function handleEditStart() {
-    setTitle(task.title)
-    setDescription(task.description ?? '')
-    setStatus(task.status)
-    setDueDate(task.dueDate ? task.dueDate.toISOString().slice(0, 10) : '')
-    setAssigneeIds(task.assignees.map((assignee) => assignee.id))
+    const initial = buildInitialValues()
+    setFieldValue('title', initial.title)
+    setFieldValue('description', initial.description)
+    setFieldValue('status', initial.status)
+    setFieldValue('dueDate', initial.dueDate)
+    setFieldValue('assigneeIds', initial.assigneeIds)
     setIsEditing(true)
   }
 
@@ -222,92 +226,22 @@ export function TaskActionsMenu({
             </div>
           ) : (
             <form className="task-actions__form" onSubmit={handleSave}>
-              <div className="task-actions__field">
-                <label className="task-actions__label" htmlFor={`task-title-${task.id}`}>
-                  Nom de la tâche
-                </label>
-                <input
-                  id={`task-title-${task.id}`}
-                  className="task-actions__input"
-                  value={title}
-                  onChange={(event) => setTitle(event.target.value)}
-                  disabled={isSubmitting}
-                />
-              </div>
-
-              <div className="task-actions__field">
-                <label className="task-actions__label" htmlFor={`task-description-${task.id}`}>
-                  Description
-                </label>
-                <textarea
-                  id={`task-description-${task.id}`}
-                  className="task-actions__textarea"
-                  value={description}
-                  onChange={(event) => setDescription(event.target.value)}
-                  placeholder="Description de la tâche"
-                  disabled={isSubmitting}
-                />
-              </div>
-
-              <div className="task-actions__grid">
-                <div className="task-actions__field">
-                  <label className="task-actions__label" htmlFor={`task-status-${task.id}`}>
-                    Statut
-                  </label>
-                  <select
-                    id={`task-status-${task.id}`}
-                    className="task-actions__input"
-                    value={status}
-                    onChange={(event) => setStatus(event.target.value as DetailTask['status'])}
-                    disabled={isSubmitting}
-                  >
-                    <option value="TODO">À faire</option>
-                    <option value="IN_PROGRESS">En cours</option>
-                    <option value="DONE">Terminée</option>
-                  </select>
-                </div>
-
-                <div className="task-actions__field">
-                  <label className="task-actions__label" htmlFor={`task-due-date-${task.id}`}>
-                    Échéance
-                  </label>
-                  <input
-                    id={`task-due-date-${task.id}`}
-                    type="date"
-                    className="task-actions__input"
-                    value={dueDate}
-                    onChange={(event) => setDueDate(event.target.value)}
-                    disabled={isSubmitting}
-                  />
-                </div>
-              </div>
-
-              <div className="task-actions__field">
-                <p className="task-actions__label">Assignés</p>
-                <div className="task-actions__members">
-                  {members.map((member) => {
-                    const isSelected = assigneeIds.includes(member.id)
-
-                    return (
-                      <button
-                        key={member.id}
-                        type="button"
-                        className={`task-actions__member${isSelected ? ' task-actions__member--active' : ''}`}
-                        onClick={() => toggleAssignee(member.id)}
-                        disabled={isSubmitting}
-                        aria-pressed={isSelected}
-                      >
-                        <span className="task-actions__member-name">
-                          {member.name ?? member.email}
-                        </span>
-                        <span className="task-actions__member-role">
-                          {member.isOwner ? 'Propriétaire' : 'Membre'}
-                        </span>
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
+              <TaskFormRenderer
+                fields={getEditTasksFields(memberOptions)}
+                values={values}
+                setFieldValue={setFieldValue}
+                disabled={isSubmitting}
+                fieldClassName="create-task-modal__field"
+                labelClassName="create-task-modal__label"
+                inputClassName="create-task-modal__input"
+                statusListClassName="create-task-modal__status-list"
+                statusItemClassName="create-task-modal__status"
+                statusSelectedClassName="create-task-modal__status--selected"
+                assigneeTriggerClassName="create-task-modal__assignee-trigger"
+                assigneeMenuClassName="create-task-modal__assignee-menu"
+                assigneeOptionClassName="create-task-modal__assignee-option"
+                assigneeOptionActiveClassName="create-task-modal__assignee-option--active"
+              />
 
               <div className="task-actions__footer">
                 <button
@@ -321,7 +255,7 @@ export function TaskActionsMenu({
                 <button
                   type="submit"
                   className="task-actions__primary"
-                  disabled={!title.trim() || isSubmitting}
+                  disabled={!(values.title as string).trim() || isSubmitting}
                 >
                   {isSubmitting ? 'Enregistrement...' : 'Enregistrer'}
                 </button>
