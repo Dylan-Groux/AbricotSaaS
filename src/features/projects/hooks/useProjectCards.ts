@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { toProjectCardDTO } from '../projectCard.dto'
 
@@ -32,17 +32,6 @@ export interface UseProjectCardsDeps {
 
 // ─── Hook ────────────────────────────────────────────────────────────────────
 
-/**
- * Récupère et assemble les données nécessaires à l'affichage de la grille de cartes projet.
- *
- * Stratégie :
- *  1. Lance les deux appels API en parallèle (Promise.all) pour minimiser la latence.
- *  2. Fusionne les résultats via `toProjectCardDTO` : chaque projet reçoit ses tâches
- *     (scope utilisateur connecté) pour calculer la progression.
- *  3. Mémoïse le tableau de DTOs — ne recalcule que si les données brutes changent.
- *
- * @param deps - Dépendances optionnelles (injection pour les tests).
- */
 export function useProjectCards({
   fetchProjects = getProjects,
   fetchProjectsWithTasks = getProjectsWithTasks,
@@ -54,22 +43,39 @@ export function useProjectCards({
   const { toastError } = useToast()
 
   useEffect(() => {
+    // "cancelled" sert de garde-fou contre les race conditions :
+    // si le composant se démonte pendant le fetch (ex: navigation rapide),
+    // on ignore les données qui arrivent trop tard.
     let cancelled = false
 
     async function fetchAll() {
       setIsLoading(true)
       try {
-        // Parallélisation : les deux requêtes partent simultanément
-        const [projectsData, withTasksData] = await Promise.all([
-          fetchProjects(),
-          fetchProjectsWithTasks(),
+        // Promise.allSettled ≠ Promise.all :
+        // - Promise.all  : si UNE requête échoue → tout échoue, on ne reçoit RIEN
+        // - Promise.allSettled : chaque requête est indépendante → on récupère
+        //   ce qui a réussi, même si l'autre a planté
+        const [projectsResult, withTasksResult] = await Promise.allSettled([
+          fetchProjects(), // GET /api/projects
+          fetchProjectsWithTasks(), // GET /api/dashboard/projects-with-tasks
         ])
-        if (!cancelled) {
-          setProjects(projectsData.projects)
-          setProjectsWithTasks(withTasksData.projects)
+
+        if (cancelled) return
+
+        // "fulfilled" = la promesse a réussi, on peut lire .value
+        // "rejected"  = la promesse a échoué, on peut lire .reason
+        if (projectsResult.status === 'fulfilled') {
+          setProjects(projectsResult.value.projects)
+        } else {
+          // L'API des projets a planté → on ne peut rien afficher
+          toastError('Impossible de charger les projets')
         }
-      } catch {
-        if (!cancelled) toastError('Impossible de charger les projets')
+
+        if (withTasksResult.status === 'fulfilled') {
+          setProjectsWithTasks(withTasksResult.value.projects)
+        }
+        // Si withTasks échoue seul, on n'affiche pas d'erreur :
+        // les projets s'affichent quand même, juste sans progression de tâches.
       } finally {
         if (!cancelled) setIsLoading(false)
       }
@@ -77,22 +83,38 @@ export function useProjectCards({
 
     fetchAll()
 
-    // Nettoyage : évite les mises à jour d'état sur un composant démonté
     return () => {
       cancelled = true
     }
   }, [refreshKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // useMemo : le tableau de DTOs ne se recalcule que si les données brutes changent,
-  // pas à chaque re-render du composant parent.
+  // addProject : mise à jour optimiste — on injecte directement le projet
+  // dans le state local sans refaire de requête réseau.
+  //
+  // useCallback mémoïse la fonction : elle garde la même référence
+  // entre les renders, ce qui évite des re-renders inutiles dans les
+  // composants enfants qui la reçoivent en prop.
+  //
+  // (prev: Project[]) => [project, ...prev]  ← forme fonctionnelle du setter :
+  // on utilise "prev" (la valeur actuelle) plutôt que la variable "projects"
+  // pour éviter les closures stales (valeur figée au moment du render).
+  const addProject = useCallback((project: Project) => {
+    setProjects((prev) => [project, ...prev])
+  }, [])
+
+  // useMemo : recalcule le tableau de cartes uniquement si "projects"
+  // ou "projectsWithTasks" changent — pas à chaque re-render.
   const cards = useMemo<ProjectCardDTO[]>(
     () =>
       projects.map((project) => {
+        // On cherche les tâches associées à ce projet dans la 2e réponse API.
+        // Si le projet est vide (ou si withTasks a échoué), withTasks = undefined
+        // → toProjectCardDTO gère ce cas et affiche 0% de progression.
         const withTasks = projectsWithTasks.find((p) => p.id === project.id)
         return toProjectCardDTO(project, withTasks)
       }),
     [projects, projectsWithTasks],
   )
 
-  return { cards, isLoading }
+  return { cards, isLoading, addProject }
 }

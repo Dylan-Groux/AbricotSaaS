@@ -1,24 +1,34 @@
 'use client'
 
-import { useState } from 'react'
-
 import { ProjectsHeaderContent } from './components/ProjectsHeaderContent/page'
 import { ProjectsListeContent } from './components/ProjectsListeContent/page'
 
-export function ProjectsContent() {
-  // refreshKey : un simple compteur. Chaque incrémentation déclenche un re-fetch
-  // dans useProjectCards via son useEffect qui dépend de cette valeur.
-  const [refreshKey, setRefreshKey] = useState(0)
+import type { Project } from '@/lib/schemas/project.schema'
 
-  // Callback transmis au header : appelé après une création réussie.
-  function handleProjectCreated() {
-    setRefreshKey((prev) => prev + 1)
+import { useProjectCards } from '@/features/projects/hooks/useProjectCards'
+
+export function ProjectsContent() {
+  // On remonte useProjectCards ici pour pouvoir partager "addProject"
+  // entre le header (qui crée) et la liste (qui affiche).
+  //
+  // Sans ce remontage, le header et la liste auraient chacun leur propre
+  // instance du hook → des états séparés qui ne se "voient" pas.
+  const { cards, isLoading, addProject } = useProjectCards()
+
+  // Appelé par CreateProjectModal après une création réussie.
+  // On reçoit le projet brut de l'API et on l'injecte directement
+  // dans le state local → pas de re-fetch, affichage instantané.
+  function handleProjectCreated(project: Project) {
+    addProject(project)
   }
 
   return (
     <div>
+      {/* Le header a besoin de handleProjectCreated pour déclencher l'ajout */}
       <ProjectsHeaderContent onProjectCreated={handleProjectCreated} />
-      <ProjectsListeContent refreshKey={refreshKey} />
+
+      {/* La liste reçoit cards et isLoading directement — plus de refreshKey */}
+      <ProjectsListeContent cards={cards} isLoading={isLoading} />
     </div>
   )
 }

@@ -5,6 +5,15 @@
   padding: 32px 60px;
 }
 
+.projects-grid__loading,
+.projects-grid__empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #6b7280;
+  font-size: 0.95rem;
+  padding: 3rem 0;
+}
+
 /* Lien englobant la carte — supprime le style <a> par défaut */
 .project-card-link {
   text-decoration: none;

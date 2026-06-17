@@ -1,11 +1,15 @@
 import type { CreateTaskInputDTO } from '@/features/projects/taskCreate.dto'
 import type { UpdateTaskInputDTO } from '@/features/projects/taskUpdate.dto'
 import type { Comment } from '@/lib/schemas/comment.schema'
-import type { Project } from '@/lib/schemas/project.schema'
+import type { Project, ProjectMember } from '@/lib/schemas/project.schema'
 import type { Task } from '@/lib/schemas/task.schema'
 
 import { CommentResponseDataSchema } from '@/lib/schemas/comment.schema'
-import { ProjectResponseDataSchema, ProjectsResponseDataSchema } from '@/lib/schemas/project.schema'
+import {
+  ProjectMemberResponseDataSchema,
+  ProjectResponseDataSchema,
+  ProjectsResponseDataSchema,
+} from '@/lib/schemas/project.schema'
 import { TaskListResponseDataSchema, TaskResponseDataSchema } from '@/lib/schemas/task.schema'
 import { apiDelete, apiGet, apiPost, apiPut } from '@/services/api'
 
@@ -90,4 +94,18 @@ export async function updateTask(
 
 export async function deleteTask(projectId: string, taskId: string): Promise<void> {
   return apiDelete(`/api/projects/${projectId}/tasks/${taskId}`)
+}
+
+/**
+ * Ajoute un membre au projet via son email.
+ * @param projectId l'identifiant du projet
+ * @param data objet avec email (du membre à inviter) et role (ADMIN, CONTRIBUTOR, VIEWER)
+ * @returns un objet contenant le nouveau membre du projet
+ * @endpoint POST /api/projects/:id/members
+ */
+export async function addProjectMember(
+  projectId: string,
+  data: { email: string; role: string },
+): Promise<{ member: ProjectMember }> {
+  return apiPost(`/api/projects/${projectId}/members`, data, ProjectMemberResponseDataSchema)
 }

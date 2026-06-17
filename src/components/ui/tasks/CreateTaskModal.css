@@ -209,6 +209,7 @@ textarea.create-task-modal__input {
 .create-task-modal__actions {
   display: flex;
   justify-content: flex-start;
+  gap: 0.75rem;
   margin-top: 0.9rem;
   width: min(var(--task-form-width), 100%);
 }
@@ -234,12 +235,23 @@ textarea.create-task-modal__input {
 
 .create-task-modal__btn--primary {
   border: 0;
-  background: #d9dde3;
-  color: #8a92a0;
+  background: #1f1f1f;
+  color: #fff;
 }
 
 .create-task-modal__btn--primary:hover:not(:disabled) {
-  background: #cfd5dd;
+  background: #333;
+}
+
+.create-task-modal__btn--secondary {
+  border: 1px solid #d7dce2;
+  background: #fff;
+  color: #374151;
+}
+
+.create-task-modal__btn--secondary:hover:not(:disabled) {
+  background: #f9fafb;
+  border-color: #b5bec9;
 }
 
 .create-task-modal__btn:disabled,

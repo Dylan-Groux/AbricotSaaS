@@ -1,16 +1,22 @@
 'use client'
 
-import { useCreateProject } from '@/features/hooks/useCreateProject'
+import { useState } from 'react'
+
+import type { Project } from '@/lib/schemas/project.schema'
+
+import { CreateProjectModal } from '@/components/dashboard/components/CreateProjectModal/CreateProjectModal'
+
 import './page.css'
 
 interface ProjectsHeaderContentProps {
-  onProjectCreated: () => void
+  // Le parent (ProjectsContent) passe cette fonction.
+  // Elle reçoit le projet brut retourné par l'API juste après la création,
+  // ce qui permet la mise à jour optimiste (sans re-fetch).
+  onProjectCreated: (project: Project) => void
 }
 
 export function ProjectsHeaderContent({ onProjectCreated }: ProjectsHeaderContentProps) {
-  const { handleCreate, isLoading: isCreating } = useCreateProject(() => {
-    onProjectCreated()
-  })
+  const [isModalOpen, setIsModalOpen] = useState(false)
 
   return (
     <section className="dashboard-header">
@@ -19,14 +25,18 @@ export function ProjectsHeaderContent({ onProjectCreated }: ProjectsHeaderConten
         <p>Gérez vos projets</p>
       </div>
       <div className="dashboard-header-actions">
-        <button
-          onClick={() => handleCreate('Nouveau projet', 'Description du projet')}
-          disabled={isCreating}
-          className="dashboard-header-button"
-        >
-          {isCreating ? 'Création...' : '+ Nouveau projet'}
+        <button onClick={() => setIsModalOpen(true)} className="dashboard-header-button">
+          + Nouveau projet
         </button>
       </div>
+
+      <CreateProjectModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        // "project" est le Project retourné par POST /api/projects, déjà parsé par Zod.
+        // On le transmet directement au parent sans transformation.
+        onCreated={(project) => onProjectCreated(project)}
+      />
     </section>
   )
 }

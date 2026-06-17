@@ -11,6 +11,8 @@ import { TaskActionsMenu } from '@/components/ui/tasks/TaskActionsMenu'
 import { ViewToggle } from '@/components/ui/ViewToggle/ViewToggle'
 import { useProjectDetail } from '@/features/projects/hooks/useProjectDetail'
 import { toProjectDetailTaskDTO } from '@/features/projects/projectDetail.dto'
+import { addProjectMember } from '@/features/services/projectService'
+import { useToast } from '@/hooks/useToast'
 import { useAuth } from '@/store/AuthContext'
 import { getInitials } from '@/utils/getInitials'
 import './page.css'
@@ -130,6 +132,7 @@ interface ProjectDetailContentProps {
 export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
   const { detail, isLoading } = useProjectDetail(projectId)
   const { user } = useAuth()
+  const { toastSuccess, toastError } = useToast()
   const [activeView, setActiveView] = useState<'liste' | 'calendrier'>('liste')
   const [statusFilter, setStatusFilter] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
@@ -137,6 +140,12 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
   const [createdTasks, setCreatedTasks] = useState<Record<string, ProjectDetailTaskDTO>>({})
   const [updatedTasks, setUpdatedTasks] = useState<Record<string, ProjectDetailTaskDTO>>({})
   const [deletedTaskIds, setDeletedTaskIds] = useState<string[]>([])
+  const [addedMembers, setAddedMembers] = useState<
+    { id: string; name: string | null; email: string; role: string; isOwner: boolean }[]
+  >([])
+  const [inviteEmail, setInviteEmail] = useState('')
+  const [inviteRole, setInviteRole] = useState('CONTRIBUTOR')
+  const [isInviting, setIsInviting] = useState(false)
 
   const taskMap = new Map<string, DetailTask>()
   detail?.tasks.forEach((task) => taskMap.set(task.id, task))
@@ -159,7 +168,7 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
     return <p className="pd__error">Projet introuvable.</p>
   }
 
-  const members = detail.members
+  const members = [...detail.members, ...addedMembers]
 
   function handleTaskUpdated(task: ProjectDetailTaskDTO) {
     setUpdatedTasks((currentTasks) => ({ ...currentTasks, [task.id]: task }))
@@ -184,6 +193,42 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
       return nextTasks
     })
     setDeletedTaskIds((currentIds) => currentIds.filter((id) => id !== createdTask.id))
+  }
+
+  async function handleAddMember(e: React.FormEvent) {
+    e.preventDefault()
+
+    if (!inviteEmail.trim()) {
+      toastError('Veuillez entrer un email')
+      return
+    }
+
+    setIsInviting(true)
+    try {
+      const result = await addProjectMember(projectId, {
+        email: inviteEmail,
+        role: inviteRole,
+      })
+
+      // Transforme le ProjectMember en structure ProjectDetailDTO.members
+      const transformedMember = {
+        id: result.member.user.id,
+        name: result.member.user.name,
+        email: result.member.user.email,
+        role: result.member.role,
+        isOwner: false,
+      }
+
+      // Optimistic update : ajouter le membre immédiatement
+      setAddedMembers((current) => [...current, transformedMember])
+      setInviteEmail('')
+      setInviteRole('CONTRIBUTOR')
+      toastSuccess(`Invitation envoyée à ${inviteEmail}`)
+    } catch (err) {
+      toastError(err instanceof Error ? err.message : "Erreur lors de l'invitation du membre")
+    } finally {
+      setIsInviting(false)
+    }
   }
 
   return (
@@ -256,6 +301,40 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
             ))}
           </div>
         </div>
+
+        {/* ── Invite Member Form ───────────────────────────────────────────── */}
+        <form onSubmit={handleAddMember} className="pd__invite-form">
+          <div className="pd__invite-form-group">
+            <label htmlFor="invite-email" className="pd__invite-label">
+              Inviter un membre par email
+            </label>
+            <div className="pd__invite-inputs">
+              <input
+                id="invite-email"
+                type="email"
+                className="pd__invite-input"
+                placeholder="email@example.com"
+                value={inviteEmail}
+                onChange={(e) => setInviteEmail(e.target.value)}
+                disabled={isInviting}
+                required
+              />
+              <select
+                className="pd__invite-role"
+                value={inviteRole}
+                onChange={(e) => setInviteRole(e.target.value)}
+                disabled={isInviting}
+              >
+                <option value="CONTRIBUTOR">Contributeur</option>
+                <option value="VIEWER">Lecteur</option>
+                <option value="ADMIN">Admin</option>
+              </select>
+              <button type="submit" className="pd__invite-btn" disabled={isInviting}>
+                {isInviting ? 'Invitation...' : 'Inviter'}
+              </button>
+            </div>
+          </div>
+        </form>
 
         {/* ── Tasks ──────────────────────────────────────────────────────────── */}
         <div className="pd__tasks-card">

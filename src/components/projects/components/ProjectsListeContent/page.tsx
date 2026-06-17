@@ -4,7 +4,6 @@ import React from 'react'
 
 import type { ProjectCardDTO } from '@/features/projects/projectCard.dto'
 
-import { useProjectCards } from '@/features/projects/hooks/useProjectCards'
 import { getInitials } from '@/utils/getInitials'
 import './page.css'
 
@@ -78,15 +77,23 @@ function ProjectCard({ card }: { card: ProjectCardDTO }) {
 // ─── Composant liste ─────────────────────────────────────────────────────────
 
 interface ProjectsListeContentProps {
-  refreshKey?: number
+  // cards et isLoading viennent du parent (ProjectsContent) qui possède le hook.
+  // Ce composant ne fait QU'afficher — il ne gère pas de fetch lui-même.
+  cards: ProjectCardDTO[]
+  isLoading: boolean
 }
 
-export function ProjectsListeContent({ refreshKey = 0 }: ProjectsListeContentProps) {
-  const { cards, isLoading } = useProjectCards({ refreshKey })
-
+export function ProjectsListeContent({ cards, isLoading }: ProjectsListeContentProps) {
   return (
     <section className="projects-grid">
       {isLoading && <p className="projects-grid__loading">Chargement des projets...</p>}
+
+      {/* État vide : visible uniquement quand le fetch est terminé ET qu'il n'y a rien.
+          Sans ce cas, l'utilisateur verrait une page blanche sans explication. */}
+      {!isLoading && cards.length === 0 && (
+        <p className="projects-grid__empty">Aucun projet pour l&apos;instant. Créez le premier !</p>
+      )}
+
       {cards.map((card) => (
         <ProjectCard key={card.id} card={card} />
       ))}
