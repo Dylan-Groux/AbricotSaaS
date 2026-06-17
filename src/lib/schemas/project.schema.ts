@@ -69,3 +69,11 @@ export const ProjectsResponseDataSchema = z.object({
 export const ProjectResponseDataSchema = z.object({
   project: ProjectSchema,
 })
+
+/**
+ * Enveloppe pour l'ajout d'un membre
+ * @endpoint : `POST /projects/:id/members` (data.member)
+ */
+export const ProjectMemberResponseDataSchema = z.object({
+  member: ProjectMemberSchema,
+})

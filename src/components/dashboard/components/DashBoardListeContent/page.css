@@ -142,7 +142,7 @@
   gap: 12px;
 }
 
-.project-card {
+.dashboard-card {
   width: 100%;
   min-height: 162px;
   border-radius: 10px;
@@ -155,7 +155,7 @@
   gap: 4px 24px;
 }
 
-.card-title {
+.dashboard-card-title {
   grid-column: 1;
   grid-row: 1;
   font-family: 'Manrope', sans-serif;
@@ -165,7 +165,7 @@
   margin: 0;
 }
 
-.card-description {
+.dashboard-card-description {
   grid-column: 1;
   grid-row: 2;
   font-family: 'Inter', sans-serif;
@@ -173,9 +173,13 @@
   font-size: 14px;
   color: #6b7280;
   margin-top: -5px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
-.card-meta {
+.dashboard-card-meta {
   grid-column: 1;
   grid-row: 3;
   display: flex;
@@ -188,13 +192,13 @@
   margin: 0;
 }
 
-.card-meta-unit {
+.dashboard-card-meta-unit {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.card-status {
+.dashboard-card-status {
   grid-column: 2;
   grid-row: 1;
   font-family: 'Inter', sans-serif;
@@ -213,26 +217,26 @@
   border: none;
 }
 
-.card-status--todo {
+.dashboard-card-status--todo {
   background-color: #ffe0e0;
   color: #c0392b;
 }
 
-.card-status--in-progress {
+.dashboard-card-status--in-progress {
   background-color: #fff0d7;
   color: #d3590b;
 }
 
-.card-status--done {
+.dashboard-card-status--done {
   color: #27ae60;
 }
 
-.card-status--cancelled {
+.dashboard-card-status--cancelled {
   background-color: #f3f4f6;
   color: #6b7280;
 }
 
-.card-action {
+.dashboard-card-action {
   grid-column: 2;
   grid-row: 2 / 4;
   display: flex;
@@ -240,7 +244,8 @@
   justify-content: center;
 }
 
-.card-action button {
+.dashboard-card-action button,
+.dashboard-card-action .dashboard-card-voir {
   font-family: 'Inter', sans-serif;
   font-weight: 500;
   font-size: 14px;
@@ -253,9 +258,14 @@
   cursor: pointer;
   white-space: nowrap;
   box-sizing: border-box;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.card-action button:hover {
+.dashboard-card-action button:hover,
+.dashboard-card-voir:hover {
   background-color: #ffffff;
   color: #d3590b;
   border: 1px solid #d3590b;
@@ -317,7 +327,7 @@
   gap: 8px;
 }
 
-.project-card-kanban {
+.dashboard-card-kanban {
   border-radius: 8px;
   padding: 17px 25px;
   border: 1px solid #e5e7eb;
@@ -329,14 +339,14 @@
   gap: 6px;
 }
 
-.card-title-kanban {
+.dashboard-card-title-kanban {
   font-family: 'Manrope', sans-serif;
   font-weight: 600;
   font-size: 18px;
   color: #1f1f1f;
 }
 
-.card-status-kanban {
+.dashboard-card-status-kanban {
   font-family: 'Inter', sans-serif;
   font-weight: 500;
   font-size: 14px;
@@ -350,29 +360,33 @@
   justify-self: end;
 }
 
-.card-status-kanban--todo {
+.dashboard-card-status-kanban--todo {
   background-color: #ffe0e0;
   color: #c0392b;
 }
 
-.card-status-kanban--in-progress {
+.dashboard-card-status-kanban--in-progress {
   background-color: #fff0d7;
   color: #d3590b;
 }
 
-.card-status-kanban--done {
+.dashboard-card-status-kanban--done {
   color: #27ae60;
 }
 
-.card-description-kanban {
+.dashboard-card-description-kanban {
   font-family: 'Inter', sans-serif;
   font-weight: 400;
   font-size: 14px;
   color: #6b7280;
   margin-top: -20px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
-.card-meta-kanban {
+.dashboard-card-meta-kanban {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -385,13 +399,13 @@
   grid-row: 3;
 }
 
-.card-meta-unit-kanban {
+.dashboard-card-meta-unit-kanban {
   display: flex;
   align-items: center;
   gap: 9px;
 }
 
-.card-action-kanban {
+.dashboard-card-action-kanban {
   display: flex;
   justify-content: flex-start;
   margin-top: 4px;
@@ -399,7 +413,8 @@
   grid-row: 4;
 }
 
-.card-action-kanban button {
+.dashboard-card-action-kanban button,
+.dashboard-card-action-kanban .dashboard-card-voir {
   font-family: 'Inter', sans-serif;
   font-weight: 500;
   font-size: 16px;
@@ -410,9 +425,14 @@
   padding: 15px 46px;
   cursor: pointer;
   white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.card-action-kanban button:hover {
+.dashboard-card-action-kanban button:hover,
+.dashboard-card-action-kanban .dashboard-card-voir:hover {
   background-color: #ffffff;
   color: #d3590b;
   border: 1px solid #d3590b;
@@ -443,7 +463,8 @@
     padding: 20px 24px;
   }
 
-  .card-action-kanban button {
+  .dashboard-card-action-kanban button,
+  .dashboard-card-action-kanban .dashboard-card-voir {
     padding: 12px 24px;
   }
 }
@@ -458,9 +479,16 @@
 
   .listing-cards {
     grid-template-columns: 1fr;
-    margin-left: 12px;
-    margin-right: 12px;
+    margin: 12px;
     padding: 16px;
+  }
+
+  .listing-header-left h2 {
+    font-size: 16px;
+  }
+
+  .listing-header-left p {
+    font-size: 14px;
   }
 
   .listing-header-right {
@@ -474,42 +502,63 @@
 
   .search-wrapper {
     width: 100%;
+    height: 48px;
   }
 
-  .project-card {
+  .dashboard-card {
     grid-template-columns: 1fr;
     padding: 16px 20px;
+    min-height: unset;
   }
 
-  .card-title {
+  .dashboard-card-title {
     grid-column: 1;
     grid-row: 1;
+    font-size: 15px;
   }
 
-  .card-description {
+  .dashboard-card-description {
     grid-column: 1;
     grid-row: 2;
+    font-size: 13px;
   }
 
-  .card-meta {
+  .dashboard-card-meta {
     grid-column: 1;
     grid-row: 3;
     flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
   }
 
-  .card-status {
+  .dashboard-card-meta img {
+    width: 13px;
+    height: 13px;
+  }
+
+  .dashboard-card-status {
     grid-column: 1;
     grid-row: 4;
     justify-self: start;
+    font-size: 12px;
+    width: fit-content;
+    padding: 4px 10px;
   }
 
-  .card-action {
+  .dashboard-card-status-kanban {
+    font-size: 12px;
+    padding: 2px 8px;
+    height: auto;
+  }
+
+  .dashboard-card-action {
     grid-column: 1;
     grid-row: 5;
     justify-content: flex-start;
   }
 
-  .card-action button {
+  .dashboard-card-action button,
+  .dashboard-card-action .dashboard-card-voir {
     width: 100%;
   }
 
@@ -517,17 +566,40 @@
 
   .listing-cards-kanban {
     grid-template-columns: 1fr;
-    margin-left: 12px;
-    margin-right: 12px;
+    margin: 12px;
     padding: 16px;
+    gap: 12px;
   }
 
-  .project-card-kanban {
+  .dashboard-card-kanban {
     padding: 14px 16px;
+    grid-template-rows: auto auto auto auto;
   }
 
-  .card-action-kanban button {
+  .dashboard-card-title-kanban {
+    font-size: 15px;
+  }
+
+  .dashboard-card-description-kanban {
+    font-size: 13px;
+    margin-top: -8px;
+  }
+
+  .dashboard-card-meta-kanban {
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  .dashboard-card-meta-kanban img {
+    width: 13px;
+    height: 13px;
+  }
+
+  .dashboard-card-action-kanban button,
+  .dashboard-card-action-kanban .dashboard-card-voir {
     padding: 10px 24px;
     width: 100%;
+    font-size: 14px;
   }
 }

@@ -1,0 +1,89 @@
+/* ─── ViewToggle — composant partagé ─────────────────────────────────────────
+   Utilisé dans le Dashboard (size="lg") et dans le Détail projet (size="sm").
+   Les valeurs par défaut des custom properties correspondent au variant sm.
+──────────────────────────────────────────────────────────────────────────── */
+
+/* ─── Conteneur ──────────────────────────────────────────────────────────────── */
+
+.vt {
+  display: flex;
+}
+
+/* ─── sm : bordure englobante, boutons serrés (Détail projet) ────────────────── */
+
+.vt--sm {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+  --vt-btn-gap: 0.35rem;
+  --vt-btn-padding: 0.4rem 0.875rem;
+  --vt-btn-font-size: 0.8125rem;
+  --vt-btn-font-weight: 500;
+  --vt-btn-color: #6b7280;
+  --vt-btn-width: auto;
+  --vt-btn-height: auto;
+  --vt-btn-border-radius: 0;
+  --vt-icon-size: 14px;
+  --vt-hover-bg: #f9fafb;
+  --vt-active-bg: #fff7ed;
+  --vt-active-color: #e8540b;
+}
+
+/* ─── lg : boutons espacés, taille dashboard ─────────────────────────────────── */
+
+.vt--lg {
+  gap: 10px;
+  --vt-btn-gap: 10px;
+  --vt-btn-padding: 14px 16px;
+  --vt-btn-font-size: 14px;
+  --vt-btn-font-weight: 400;
+  --vt-btn-color: #d3590b;
+  --vt-btn-width: 111px;
+  --vt-btn-height: 45px;
+  --vt-btn-border-radius: 8px;
+  --vt-icon-size: 16px;
+  --vt-hover-bg: #ffe8d9;
+  --vt-active-bg: #ffe8d9;
+  --vt-active-color: #d3590b;
+}
+
+/* ─── Bouton ─────────────────────────────────────────────────────────────────── */
+
+.vt__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+  gap: var(--vt-btn-gap);
+  padding: var(--vt-btn-padding);
+  font-size: var(--vt-btn-font-size);
+  font-weight: var(--vt-btn-font-weight);
+  color: var(--vt-btn-color);
+  width: var(--vt-btn-width);
+  height: var(--vt-btn-height);
+  border-radius: var(--vt-btn-border-radius);
+  background: #fff;
+  border: none;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  line-height: 1;
+  letter-spacing: 0;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+
+.vt__btn img {
+  width: var(--vt-icon-size);
+  height: var(--vt-icon-size);
+  flex-shrink: 0;
+}
+
+.vt__btn:hover:not(.vt__btn--active) {
+  background: var(--vt-hover-bg);
+}
+
+.vt__btn--active {
+  background: var(--vt-active-bg);
+  color: var(--vt-active-color);
+  font-weight: 600;
+}

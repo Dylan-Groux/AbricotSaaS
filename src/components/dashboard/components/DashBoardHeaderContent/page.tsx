@@ -1,16 +1,15 @@
 'use client'
 
+import { useState } from 'react'
+
+import { CreateProjectModal } from '../CreateProjectModal/CreateProjectModal'
+
 import { useCurrentUser } from '@/features/auth/hooks/useCurrentUser'
-import { useCreateProject } from '@/features/hooks/useCreateProject'
-import { useProjects } from '@/features/hooks/useProjects'
 import './page.css'
 
 export function DashboardHeaderContent() {
-  const { setProjects, isLoading } = useProjects()
-  const { handleCreate, isLoading: isCreating } = useCreateProject((newProject) => {
-    setProjects((prev) => [newProject, ...prev])
-  })
   const { firstName, lastName } = useCurrentUser()
+  const [isModalOpen, setIsModalOpen] = useState(false)
 
   return (
     <section className="dashboard-header">
@@ -21,16 +20,16 @@ export function DashboardHeaderContent() {
         </p>
       </div>
       <div className="dashboard-header-actions">
-        <button
-          onClick={() => handleCreate('Nouveau projet', 'Description du projet')}
-          disabled={isCreating}
-          className="dashboard-header-button"
-        >
-          {isCreating ? 'Création...' : '+ Nouveau projet'}
+        <button onClick={() => setIsModalOpen(true)} className="dashboard-header-button">
+          + Nouveau projet
         </button>
-
-        {isLoading && <p>Chargement...</p>}
       </div>
+
+      <CreateProjectModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onCreated={() => {}}
+      />
     </section>
   )
 }
