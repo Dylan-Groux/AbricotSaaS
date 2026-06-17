@@ -12,6 +12,7 @@ import { CommentsThread } from '@/components/ui/comments/CommentsThread'
 import { CreateTaskModal } from '@/components/ui/tasks/CreateTaskModal'
 import { TaskActionsMenu } from '@/components/ui/tasks/TaskActionsMenu'
 import { ViewToggle } from '@/components/ui/ViewToggle/ViewToggle'
+import { useIsProjectOwner } from '@/features/projects/hooks/useIsProjectOwner'
 import { useProjectDetail } from '@/features/projects/hooks/useProjectDetail'
 import { toProjectDetailTaskDTO } from '@/features/projects/projectDetail.dto'
 import { addProjectMember } from '@/features/services/projectService'
@@ -161,6 +162,7 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
   Object.values(updatedTasks).forEach((task) => taskMap.set(task.id, task))
   deletedTaskIds.forEach((taskId) => taskMap.delete(taskId))
   const tasks = Array.from(taskMap.values())
+  const isProjectOwner = useIsProjectOwner(detail?.owner.id)
 
   const filteredTasks = tasks.filter((t) => {
     if (statusFilter && t.status !== statusFilter) return false
@@ -244,7 +246,14 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
       setInviteRole('CONTRIBUTOR')
       toastSuccess(`Invitation envoyée à ${inviteEmail}`)
     } catch (err) {
-      toastError(err instanceof Error ? err.message : "Erreur lors de l'invitation du membre")
+      const message = err instanceof Error ? err.message : ''
+      if (message.includes('403'))
+        toastError("Vous n'\u00eates pas le propri\u00e9taire de ce projet")
+      else if (message.includes('404')) toastError('Aucun utilisateur trouv\u00e9 avec cet email')
+      else if (message.includes('409'))
+        toastError('Cet utilisateur est d\u00e9j\u00e0 membre du projet')
+      else if (message.includes('422')) toastError('Adresse email invalide')
+      else toastError("Erreur lors de l'invitation du membre")
     } finally {
       setIsInviting(false)
     }
@@ -275,13 +284,15 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
           <div className="pd__header-left">
             <div className="pd__title-row">
               <h1 className="pd__title">{displayProject.name}</h1>
-              <button
-                type="button"
-                className="pd__modifier-btn"
-                onClick={() => setIsEditModalOpen(true)}
-              >
-                Modifier
-              </button>
+              {isProjectOwner && (
+                <button
+                  type="button"
+                  className="pd__modifier-btn"
+                  onClick={() => setIsEditModalOpen(true)}
+                >
+                  Modifier
+                </button>
+              )}
             </div>
             {displayProject.description && (
               <p className="pd__description">{displayProject.description}</p>
@@ -441,7 +452,7 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
         onClose={() => setIsCreateModalOpen(false)}
         onCreated={(task) => handleTaskCreated(toProjectDetailTaskDTO(task))}
       />
-      {isEditModalOpen && (
+      {isProjectOwner && isEditModalOpen && (
         <EditProjectModal
           projectId={projectId}
           initialName={displayProject.name}

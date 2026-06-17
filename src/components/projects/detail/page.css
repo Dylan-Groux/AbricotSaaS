@@ -525,6 +525,11 @@
   gap: 0.5rem;
 }
 
+.pd-calendar__cell,
+.pd-calendar__weekday {
+  min-width: 0;
+}
+
 .pd-calendar__cell--muted {
   background: #fafafa;
   border-style: dashed;
@@ -766,6 +771,23 @@
     padding: 10px 20px;
     font-size: 0.8375rem;
   }
+
+  .pd-calendar__grid {
+    gap: 0.4rem;
+  }
+
+  .pd-calendar__cell {
+    min-height: 108px;
+    padding: 0.55rem;
+  }
+
+  .pd-calendar__task {
+    padding: 0.45rem 0.5rem;
+  }
+
+  .pd-calendar__task-title {
+    font-size: 0.75rem;
+  }
 }
 
 /* Tablette portrait (< 768px) */
@@ -809,6 +831,48 @@
 
   .pd__search-input {
     width: clamp(120px, 30vw, 180px);
+  }
+
+  .pd-calendar__header {
+    align-items: flex-start;
+  }
+
+  .pd-calendar__legend {
+    font-size: 0.7rem;
+    padding: 0.25rem 0.6rem;
+  }
+
+  .pd-calendar__grid {
+    grid-template-columns: repeat(7, minmax(90px, 1fr));
+    overflow-x: auto;
+    padding-bottom: 0.35rem;
+    scrollbar-width: thin;
+  }
+
+  .pd-calendar__weekday {
+    font-size: 0.68rem;
+    padding: 0.55rem 0.35rem;
+  }
+
+  .pd-calendar__cell {
+    min-height: 96px;
+    padding: 0.45rem;
+    border-radius: 10px;
+  }
+
+  .pd-calendar__day {
+    width: 24px;
+    height: 24px;
+    font-size: 0.72rem;
+  }
+
+  .pd-calendar__task-title {
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+
+  .pd-calendar__task-status {
+    font-size: 0.62rem;
   }
 }
 
@@ -859,6 +923,29 @@
 
   .pd__search-input {
     width: 100%;
+  }
+
+  .pd-calendar__subtitle {
+    font-size: 0.75rem;
+  }
+
+  .pd-calendar__grid {
+    grid-template-columns: repeat(7, minmax(84px, 1fr));
+    gap: 0.35rem;
+  }
+
+  .pd-calendar__cell {
+    min-height: 88px;
+    padding: 0.4rem;
+  }
+
+  .pd-calendar__task {
+    padding: 0.35rem 0.4rem;
+    border-radius: 8px;
+  }
+
+  .pd-calendar__more {
+    font-size: 0.66rem;
   }
 }
 

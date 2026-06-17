@@ -30,9 +30,9 @@ function ProjectCard({ card }: { card: ProjectCardDTO }) {
             />
           </div>
           <p className="project-card__tasks-count">
-            {card.doneUserTasks}/{card.totalUserTasks} tâches terminées //TODO: revoir le wording
-            pour éviter "0/0 tâches terminées" quand il n'y a aucune tâche — peut-être "Aucune tâche
-            assignée" ou "0% de progression" suffit ?
+            {card.totalUserTasks === 0
+              ? 'Aucune tâche assignée'
+              : `${card.doneUserTasks}/${card.totalUserTasks} tâches terminées`}
           </p>
         </div>
 

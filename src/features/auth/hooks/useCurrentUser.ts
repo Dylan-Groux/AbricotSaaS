@@ -1,15 +1,16 @@
 'use client'
 
+import { AuthError } from '@/lib/errors'
 import { useAuth } from '@/store/AuthContext'
 
 /**
  * Hook pour récupérer le prénom et le nom de l'utilisateur courant à partir du contexte d'authentification.
- * @returns le prénom et le nom de l'utilisateur connecté, ou une erreur si aucun utilisateur n'est trouvé dans le contexte.
+ * @returns le prénom et le nom de l'utilisateur connecté, ou une AuthError si aucun utilisateur n'est trouvé dans le contexte.
  */
 export function useCurrentUser() {
   const { user } = useAuth()
   if (!user) {
-    throw new Error('No user found in AuthContext') //TODO : Crée une erreur dédiée
+    throw new AuthError()
   }
 
   const parts = user.name?.split(' ') ?? ['']
