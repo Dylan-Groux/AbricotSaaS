@@ -7,6 +7,7 @@ import type { ProjectDetailDTO, ProjectDetailTaskDTO } from '@/features/projects
 import type { Project } from '@/lib/schemas/project.schema'
 
 import { EditProjectModal } from '@/components/projects/detail/EditProjectModal'
+import { ProjectCalendarView } from '@/components/projects/detail/ProjectCalendarView'
 import { CommentsThread } from '@/components/ui/comments/CommentsThread'
 import { CreateTaskModal } from '@/components/ui/tasks/CreateTaskModal'
 import { TaskActionsMenu } from '@/components/ui/tasks/TaskActionsMenu'
@@ -350,8 +351,6 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
                 disabled={isInviting}
               >
                 <option value="CONTRIBUTOR">Contributeur</option>
-                <option value="VIEWER">Lecteur</option>
-                <option value="ADMIN">Admin</option>
               </select>
               <button type="submit" className="pd__invite-btn" disabled={isInviting}>
                 {isInviting ? 'Invitation...' : 'Inviter'}
@@ -412,23 +411,26 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
             </div>
           </div>
 
-          {/* Liste des tâches */}
-          <div className="pd__tasks-list">
-            {filteredTasks.length === 0 && (
-              <p className="pd__tasks-empty">Aucune tâche ne correspond à votre recherche.</p>
-            )}
-            {filteredTasks.map((task) => (
-              <TaskCard
-                key={task.id}
-                projectId={projectId}
-                task={task}
-                members={members}
-                currentUser={user}
-                onTaskUpdated={handleTaskUpdated}
-                onTaskDeleted={handleTaskDeleted}
-              />
-            ))}
-          </div>
+          {activeView === 'liste' ? (
+            <div className="pd__tasks-list">
+              {filteredTasks.length === 0 && (
+                <p className="pd__tasks-empty">Aucune tâche ne correspond à votre recherche.</p>
+              )}
+              {filteredTasks.map((task) => (
+                <TaskCard
+                  key={task.id}
+                  projectId={projectId}
+                  task={task}
+                  members={members}
+                  currentUser={user}
+                  onTaskUpdated={handleTaskUpdated}
+                  onTaskDeleted={handleTaskDeleted}
+                />
+              ))}
+            </div>
+          ) : (
+            <ProjectCalendarView tasks={filteredTasks} />
+          )}
         </div>
       </div>{' '}
       {/* fin pd__main */}

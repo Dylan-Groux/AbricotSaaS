@@ -460,6 +460,167 @@
   padding: 2rem 0;
 }
 
+/* ─── Calendar view ────────────────────────────────────────────────────────── */
+
+.pd-calendar {
+  display: grid;
+  gap: 1rem;
+}
+
+.pd-calendar__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.pd-calendar__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--pd-color-text-strong);
+  text-transform: capitalize;
+}
+
+.pd-calendar__subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  color: var(--pd-color-text-muted);
+}
+
+.pd-calendar__legend {
+  font-size: 0.75rem;
+  color: #6b7280;
+  background: #f3f4f6;
+  border: 1px solid var(--pd-color-border);
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+}
+
+.pd-calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.pd-calendar__weekday {
+  padding: 0.7rem 0.5rem;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pd-color-text-muted);
+}
+
+.pd-calendar__cell {
+  min-height: 124px;
+  border: 1px solid var(--pd-color-border);
+  border-radius: 12px;
+  background: #fff;
+  padding: 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pd-calendar__cell--muted {
+  background: #fafafa;
+  border-style: dashed;
+  opacity: 0.5;
+}
+
+.pd-calendar__day {
+  align-self: flex-start;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f3f4f6;
+  color: var(--pd-color-text-strong);
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pd-calendar__tasks {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.pd-calendar__task {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.55rem 0.6rem;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #eef2f7;
+}
+
+.pd-calendar__task-link {
+  text-decoration: none;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.pd-calendar__task-link:hover {
+  transform: translateY(-1px);
+  border-color: #dbe3ee;
+  background: #f1f5f9;
+}
+
+.pd-calendar__task-link:focus-visible {
+  outline: 2px solid var(--pd-color-brand);
+  outline-offset: 2px;
+}
+
+.pd-calendar__task-title {
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--pd-color-text-strong);
+}
+
+.pd-calendar__task-status {
+  display: inline-flex;
+  width: fit-content;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.pd-calendar__task-status--todo {
+  background: #ffe0e0;
+  color: #ea580c;
+}
+
+.pd-calendar__task-status--in-progress {
+  background: #fff0d7;
+  color: #e08d00;
+}
+
+.pd-calendar__task-status--done {
+  background: #dcfce7;
+  color: #059669;
+}
+
+.pd-calendar__more {
+  font-size: 0.72rem;
+  color: var(--pd-color-text-muted);
+  padding-left: 0.2rem;
+}
+
+.pd-calendar__empty {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #9ca3af;
+  text-align: center;
+}
+
 /* ─── Task card ──────────────────────────────────────────────────────────────── */
 
 .pd-task {
