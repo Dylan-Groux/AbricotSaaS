@@ -4,7 +4,9 @@ import Link from 'next/link'
 import React, { useState } from 'react'
 
 import type { ProjectDetailDTO, ProjectDetailTaskDTO } from '@/features/projects/projectDetail.dto'
+import type { Project } from '@/lib/schemas/project.schema'
 
+import { EditProjectModal } from '@/components/projects/detail/EditProjectModal'
 import { CommentsThread } from '@/components/ui/comments/CommentsThread'
 import { CreateTaskModal } from '@/components/ui/tasks/CreateTaskModal'
 import { TaskActionsMenu } from '@/components/ui/tasks/TaskActionsMenu'
@@ -136,7 +138,12 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
   const [activeView, setActiveView] = useState<'liste' | 'calendrier'>('liste')
   const [statusFilter, setStatusFilter] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+  const [updatedProjectMeta, setUpdatedProjectMeta] = useState<{
+    name: string
+    description: string | null
+  } | null>(null)
   const [createdTasks, setCreatedTasks] = useState<Record<string, ProjectDetailTaskDTO>>({})
   const [updatedTasks, setUpdatedTasks] = useState<Record<string, ProjectDetailTaskDTO>>({})
   const [deletedTaskIds, setDeletedTaskIds] = useState<string[]>([])
@@ -168,7 +175,18 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
     return <p className="pd__error">Projet introuvable.</p>
   }
 
+  const displayProject = updatedProjectMeta ?? {
+    name: detail.name,
+    description: detail.description,
+  }
   const members = [...detail.members, ...addedMembers]
+
+  function handleProjectUpdated(project: Project) {
+    setUpdatedProjectMeta({
+      name: project.name,
+      description: project.description,
+    })
+  }
 
   function handleTaskUpdated(task: ProjectDetailTaskDTO) {
     setUpdatedTasks((currentTasks) => ({ ...currentTasks, [task.id]: task }))
@@ -255,12 +273,18 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
         <div className="pd__header-card">
           <div className="pd__header-left">
             <div className="pd__title-row">
-              <h1 className="pd__title">{detail.name}</h1>
-              <button type="button" className="pd__modifier-btn">
+              <h1 className="pd__title">{displayProject.name}</h1>
+              <button
+                type="button"
+                className="pd__modifier-btn"
+                onClick={() => setIsEditModalOpen(true)}
+              >
                 Modifier
               </button>
             </div>
-            {detail.description && <p className="pd__description">{detail.description}</p>}
+            {displayProject.description && (
+              <p className="pd__description">{displayProject.description}</p>
+            )}
           </div>
 
           <div className="pd__header-actions">
@@ -415,6 +439,15 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
         onClose={() => setIsCreateModalOpen(false)}
         onCreated={(task) => handleTaskCreated(toProjectDetailTaskDTO(task))}
       />
+      {isEditModalOpen && (
+        <EditProjectModal
+          projectId={projectId}
+          initialName={displayProject.name}
+          initialDescription={displayProject.description}
+          onClose={() => setIsEditModalOpen(false)}
+          onUpdated={handleProjectUpdated}
+        />
+      )}
     </div>
   )
 }

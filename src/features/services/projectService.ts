@@ -57,6 +57,20 @@ export async function createProject(data: {
   return apiPost('/api/projects', data, ProjectResponseDataSchema)
 }
 
+/**
+ * Met à jour un projet existant (nom et description).
+ * @param projectId l'identifiant du projet
+ * @param data les champs modifiables du projet
+ * @returns un objet contenant le projet mis à jour
+ * @endpoint PUT /api/projects/:id
+ */
+export async function updateProject(
+  projectId: string,
+  data: { name: string; description: string },
+): Promise<{ project: Project }> {
+  return apiPut(`/api/projects/${projectId}`, data, ProjectResponseDataSchema)
+}
+
 export async function createTask(
   projectId: string,
   data: CreateTaskInputDTO,
