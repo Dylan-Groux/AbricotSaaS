@@ -1,10 +1,18 @@
+'use client'
+
 import './page.css'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
-const PROFILE_IMAGE = '/images/profile-placeholder.svg'
+import { useAuth } from '@/store/AuthContext'
+import { getInitials } from '@/utils/getInitials'
 
 export default function NavBar() {
+  const router = useRouter()
+  const { user } = useAuth()
+  const initials = user ? getInitials(user.name, user.email) : '??'
+
   return (
     <nav className="navbar">
       <div className="navbar__logo">
@@ -14,7 +22,7 @@ export default function NavBar() {
           width={147}
           height={18}
           priority
-          style={{ height: 'auto' }}
+          className="navbar__logo-img"
         />
       </div>
       <div className="navbar__links">
@@ -28,15 +36,16 @@ export default function NavBar() {
         </Link>
       </div>
       <div className="navbar__profile">
-        <Link href="/profile" className="navbar__avatar" aria-label="Profil">
-          <Image
-            src={PROFILE_IMAGE}
-            alt="Photo de profil"
-            width={40}
-            height={40}
-            className="navbar__avatar-img"
-          />
-        </Link>
+        <button
+          type="button"
+          className="navbar__avatar"
+          aria-label="Profil"
+          onClick={() => router.push('/profile')}
+        >
+          <span className="navbar__avatar-initials" aria-hidden="true">
+            {initials}
+          </span>
+        </button>
       </div>
     </nav>
   )

@@ -101,18 +101,28 @@
 }
 
 .project-card__progress-bar {
+  appearance: none;
+  -webkit-appearance: none;
   width: 100%;
   height: 6px;
-  background-color: #e5e7eb;
+  border: none;
   border-radius: 999px;
   overflow: hidden;
 }
 
-.project-card__progress-fill {
-  height: 100%;
+.project-card__progress-bar::-webkit-progress-bar {
+  background-color: #e5e7eb;
+  border-radius: 999px;
+}
+
+.project-card__progress-bar::-webkit-progress-value {
   background-color: #d3590b;
   border-radius: 999px;
-  transition: width 0.3s ease;
+}
+
+.project-card__progress-bar::-moz-progress-bar {
+  background-color: #d3590b;
+  border-radius: 999px;
 }
 
 .project-card__tasks-count {

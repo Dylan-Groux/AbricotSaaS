@@ -23,12 +23,12 @@ function ProjectCard({ card }: { card: ProjectCardDTO }) {
             <span className="project-card__progress-label">Progression</span>
             <span className="project-card__progress-value">{card.progressPercent}%</span>
           </div>
-          <div className="project-card__progress-bar">
-            <div
-              className="project-card__progress-fill"
-              style={{ width: `${card.progressPercent}%` }}
-            />
-          </div>
+          <progress
+            className="project-card__progress-bar"
+            value={card.progressPercent}
+            max={100}
+            aria-label={`Progression du projet: ${card.progressPercent}%`}
+          />
           <p className="project-card__tasks-count">
             {card.totalUserTasks === 0
               ? 'Aucune tâche assignée'

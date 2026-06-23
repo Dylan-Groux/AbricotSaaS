@@ -11,7 +11,7 @@ export default function Footer() {
           width={101}
           height={13}
           priority
-          style={{ height: 'auto' }}
+          className="footer__logo-img"
         />
       </div>
       <span className="footer__copyright">Abricot 2025</span>

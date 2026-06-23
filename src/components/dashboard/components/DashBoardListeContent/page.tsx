@@ -35,22 +35,34 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
     // Retourne 'list' si rien n'est sauvegardé (première visite ou localStorage vidé).
     return (localStorage.getItem('dashboardViewMode') as ViewMode) ?? 'list'
   })
+  const [searchQuery, setSearchQuery] = useState('')
 
   const handleViewChange = useCallback((mode: ViewMode) => {
     localStorage.setItem('dashboardViewMode', mode)
     setViewMode(mode)
   }, [])
 
+  const filteredTasks = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase()
+    if (!query) return tasks
+
+    return tasks.filter((task) => {
+      const title = task.title.toLowerCase()
+      const description = (task.description ?? '').toLowerCase()
+      return title.includes(query) || description.includes(query)
+    })
+  }, [tasks, searchQuery])
+
   const tasksByStatus = useMemo(
     () =>
-      tasks.reduce<Record<TaskStatus, ProjectEmbeddedTask[]>>(
+      filteredTasks.reduce<Record<TaskStatus, ProjectEmbeddedTask[]>>(
         (acc, task) => {
           acc[task.status].push(task)
           return acc
         },
         { TODO: [], IN_PROGRESS: [], DONE: [] },
       ),
-    [tasks],
+    [filteredTasks],
   )
 
   return (
@@ -86,9 +98,24 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
             <p>Par ordre de priorité</p>
           </div>
           <div className="listing-header-right">
-            <form className="search-form">
+            <form
+              className="search-form"
+              role="search"
+              onSubmit={(event) => event.preventDefault()}
+            >
               <div className="search-wrapper">
-                <input type="text" placeholder="Rechercher une tâche..." />
+                <input
+                  id="dashboard-task-search"
+                  name="task-search"
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Rechercher une tâche..."
+                  aria-label="Rechercher une tâche"
+                  autoComplete="off"
+                  spellCheck={false}
+                  enterKeyHint="search"
+                />
                 <img
                   src="./images/dashboard/search.png"
                   alt="Loupe de recherche"
@@ -101,7 +128,7 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
           <div className="listing-data">
             {isLoading && <p>Chargement...</p>}
             <ul>
-              {tasks.map((task) => (
+              {filteredTasks.map((task) => (
                 <li key={task.id} className="dashboard-card">
                   <strong className="dashboard-card-title">{task.title}</strong>
                   <span className="dashboard-card-description">{task.description ?? '—'}</span>
@@ -133,6 +160,7 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
                 </li>
               ))}
             </ul>
+            {!isLoading && filteredTasks.length === 0 && <p>Aucune tâche trouvée.</p>}
           </div>
         </div>
       )}
