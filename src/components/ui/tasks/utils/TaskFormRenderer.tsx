@@ -177,6 +177,7 @@ export function TaskFormRenderer({
                 <button
                   key={item.id}
                   type="button"
+                  role="option"
                   className={[
                     assigneeOptionClassName,
                     selected ? assigneeOptionActiveClassName : '',
@@ -185,7 +186,8 @@ export function TaskFormRenderer({
                     .join(' ')}
                   onClick={toggle}
                   disabled={itemDisabled}
-                  aria-pressed={selected}
+                  aria-selected={selected}
+                  aria-disabled={itemDisabled}
                 >
                   {item.label}
                 </button>

@@ -166,6 +166,8 @@ textarea.create-task-modal__input {
   cursor: pointer;
 }
 
+.create-task-modal__assignee-option:hover,
+.create-task-modal__assignee-option:focus-visible,
 .create-task-modal__assignee-option--active {
   background: #ebf3ff;
   color: #1447a6;

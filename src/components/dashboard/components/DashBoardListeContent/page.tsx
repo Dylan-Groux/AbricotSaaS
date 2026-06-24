@@ -118,7 +118,8 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
                 />
                 <img
                   src="./images/dashboard/search.png"
-                  alt="Loupe de recherche"
+                  alt=""
+                  aria-hidden="true"
                   className="search-icon"
                 />
               </div>
@@ -134,12 +135,12 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
                   <span className="dashboard-card-description">{task.description ?? '—'}</span>
                   <div className="dashboard-card-meta">
                     <span className="dashboard-card-meta-unit">
-                      <img src="./images/dashboard/projects.png" alt="Icône Projet" />
+                      <img src="./images/dashboard/projects.png" alt="" aria-hidden="true" />
                       {task.project?.name ?? '—'}
                     </span>
                     <p> | </p>
                     <span className="dashboard-card-meta-unit">
-                      <img src="./images/dashboard/date.png" alt="Icône Calendrier" />
+                      <img src="./images/dashboard/date.png" alt="" aria-hidden="true" />
                       {task.createdAt.toLocaleDateString('fr-FR', {
                         day: 'numeric',
                         month: 'long',
@@ -147,7 +148,7 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
                     </span>
                     <p> | </p>
                     <span className="dashboard-card-meta-unit">
-                      <img src="./images/dashboard/comments.png" alt="Icône Commentaires" />
+                      <img src="./images/dashboard/comments.png" alt="" aria-hidden="true" />
                       {task.comments.length}
                     </span>
                   </div>
@@ -191,12 +192,12 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
                     </span>
                     <div className="dashboard-card-meta-kanban">
                       <span className="dashboard-card-meta-unit-kanban">
-                        <img src="./images/dashboard/projects.png" alt="Icône Projet" />
+                        <img src="./images/dashboard/projects.png" alt="" aria-hidden="true" />
                         {task.project?.name ?? '—'}
                       </span>
                       <p> | </p>
                       <span className="dashboard-card-meta-unit-kanban">
-                        <img src="./images/dashboard/date.png" alt="Icône Calendrier" />
+                        <img src="./images/dashboard/date.png" alt="" aria-hidden="true" />
                         {task.createdAt.toLocaleDateString('fr-FR', {
                           day: 'numeric',
                           month: 'long',
@@ -204,7 +205,7 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
                       </span>
                       <p> | </p>
                       <span className="dashboard-card-meta-unit-kanban">
-                        <img src="./images/dashboard/comments.png" alt="Icône Commentaires" />
+                        <img src="./images/dashboard/comments.png" alt="" aria-hidden="true" />
                         {task.comments.length}
                       </span>
                     </div>

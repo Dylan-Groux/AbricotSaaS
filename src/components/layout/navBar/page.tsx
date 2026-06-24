@@ -14,7 +14,7 @@ export default function NavBar() {
   const initials = user ? getInitials(user.name, user.email) : '??'
 
   return (
-    <nav className="navbar">
+    <nav className="navbar" aria-label="Navigation principale" role="navigation">
       <div className="navbar__logo">
         <Image
           src="/images/Logo.png"
@@ -39,7 +39,8 @@ export default function NavBar() {
         <button
           type="button"
           className="navbar__avatar"
-          aria-label="Profil"
+          aria-label="Accéder à mon profil"
+          title="Accéder à mon profil"
           onClick={() => router.push('/profile')}
         >
           <span className="navbar__avatar-initials" aria-hidden="true">

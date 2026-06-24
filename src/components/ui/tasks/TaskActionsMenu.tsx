@@ -66,6 +66,8 @@ export function TaskActionsMenu({
   onTaskUpdated,
   onTaskDeleted,
 }: TaskActionsMenuProps) {
+  const panelId = `task-actions-panel-${task.id}`
+  const titleId = `task-actions-title-${task.id}`
   const [isOpen, setIsOpen] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -186,6 +188,7 @@ export function TaskActionsMenu({
         className="task-actions__trigger"
         aria-label="Options de la tâche"
         aria-expanded={isOpen}
+        aria-controls={panelId}
         onClick={() => setIsOpen((value) => !value)}
         disabled={isSubmitting}
       >
@@ -193,11 +196,19 @@ export function TaskActionsMenu({
       </button>
 
       {isOpen && (
-        <div className="task-actions__panel" role="dialog" aria-modal="false">
+        <div
+          id={panelId}
+          className="task-actions__panel"
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby={titleId}
+        >
           {!isEditing ? (
             <div className="task-actions__view">
               <div className="task-actions__preview">
-                <h3 className="task-actions__title">{task.title}</h3>
+                <h3 id={titleId} className="task-actions__title">
+                  {task.title}
+                </h3>
                 <p className="task-actions__description">
                   {task.description?.trim() || 'Aucune description pour cette tâche.'}
                 </p>
