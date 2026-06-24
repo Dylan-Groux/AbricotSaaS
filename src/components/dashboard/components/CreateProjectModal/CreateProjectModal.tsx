@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import type { TaskFormFieldConfig } from '@/components/ui/tasks/utils/types'
 import type { CreateProjectFormDTO } from '@/features/projects/projectCreate.dto'
@@ -11,6 +11,7 @@ import { TaskFormRenderer } from '@/components/ui/tasks/utils/TaskFormRenderer'
 import { useTaskFormState } from '@/components/ui/tasks/utils/useTaskFormState'
 import { toCreateProjectInputDTO } from '@/features/projects/projectCreate.dto'
 import { createProject } from '@/features/services/projectService'
+import { useAccessibleModal } from '@/hooks/useAccessibleModal'
 import { useToast } from '@/hooks/useToast'
 
 import '@/components/ui/tasks/CreateTaskModal.css'
@@ -44,24 +45,11 @@ export function CreateProjectModal({ isOpen, onClose, onCreated }: CreateProject
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { toastError, toastSuccess } = useToast()
   const router = useRouter()
-
-  useEffect(() => {
-    if (!isOpen) return
-    const { overflow } = document.body.style
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = overflow
-    }
-  }, [isOpen])
-
-  useEffect(() => {
-    if (!isOpen) return
-    function onEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !isSubmitting) onClose()
-    }
-    document.addEventListener('keydown', onEscape)
-    return () => document.removeEventListener('keydown', onEscape)
-  }, [isOpen, isSubmitting, onClose])
+  const { panelRef } = useAccessibleModal({
+    isOpen,
+    onClose,
+    disableClose: isSubmitting,
+  })
 
   if (!isOpen) return null
 
@@ -94,14 +82,17 @@ export function CreateProjectModal({ isOpen, onClose, onCreated }: CreateProject
   return (
     <div className="create-task-modal" onMouseDown={onClose}>
       <section
+        ref={panelRef}
         className="create-task-modal__panel"
         role="dialog"
         aria-modal="true"
-        aria-label="Créer un projet"
+        aria-labelledby="create-project-modal-title"
         onMouseDown={(e) => e.stopPropagation()}
       >
         <header className="create-task-modal__header">
-          <h3 className="create-task-modal__title">Nouveau projet</h3>
+          <h3 id="create-project-modal-title" className="create-task-modal__title">
+            Nouveau projet
+          </h3>
           <button
             type="button"
             className="create-task-modal__close"

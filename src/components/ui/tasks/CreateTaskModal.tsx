@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { getCreateTaskFields } from './utils/TaskFormConfig'
 import { TaskFormRenderer } from './utils/TaskFormRenderer'
@@ -12,6 +12,7 @@ import type { Task } from '@/lib/schemas/task.schema'
 
 import { toCreateTaskInputDTO } from '@/features/projects/taskCreate.dto'
 import { createTask } from '@/features/services/projectService'
+import { useAccessibleModal } from '@/hooks/useAccessibleModal'
 import { useToast } from '@/hooks/useToast'
 import './CreateTaskModal.css'
 
@@ -42,26 +43,11 @@ export function CreateTaskModal({
 
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { toastError, toastSuccess } = useToast()
-
-  useEffect(() => {
-    if (!isOpen) return
-    const { overflow } = document.body.style
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = overflow
-    }
-  }, [isOpen])
-
-  useEffect(() => {
-    if (!isOpen) return
-    function onEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !isSubmitting) onClose()
-    }
-    document.addEventListener('keydown', onEscape)
-    return () => {
-      document.removeEventListener('keydown', onEscape)
-    }
-  }, [isOpen, isSubmitting, onClose])
+  const { panelRef } = useAccessibleModal({
+    isOpen,
+    onClose,
+    disableClose: isSubmitting,
+  })
 
   if (!isOpen) return null
 
@@ -107,14 +93,17 @@ export function CreateTaskModal({
   return (
     <div className="create-task-modal" onMouseDown={onClose}>
       <section
+        ref={panelRef}
         className="create-task-modal__panel"
         role="dialog"
         aria-modal="true"
-        aria-label="Créer une tâche"
+        aria-labelledby="create-task-modal-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <header className="create-task-modal__header">
-          <h3 className="create-task-modal__title">Créer une tâche</h3>
+          <h3 id="create-task-modal-title" className="create-task-modal__title">
+            Créer une tâche
+          </h3>
           <button
             type="button"
             className="create-task-modal__close"

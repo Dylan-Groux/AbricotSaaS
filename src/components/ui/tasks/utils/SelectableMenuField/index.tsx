@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 
 import type { SelectableMenuFieldProps } from '../types'
 
@@ -39,6 +39,59 @@ export function SelectableMenuField<T>({
 }: SelectableMenuFieldProps<T>) {
   const labelId = `${id}-label`
   const menuId = `${id}-menu`
+
+  const menuRef = useRef<HTMLDivElement>(null)
+  const focusedIndexRef = useRef<number>(-1)
+
+  function focusOptionAt(index: number) {
+    const root = menuRef.current
+    if (!root) return
+
+    const buttons = root.querySelectorAll('button[role="option"]')
+    const button = buttons[index] as HTMLButtonElement | undefined
+    button?.focus()
+  }
+
+  // Navigation au clavier : flèches haut/bas
+  useEffect(() => {
+    if (!isOpen) {
+      focusedIndexRef.current = -1
+      return
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      const optionsCount = items.length
+      if (optionsCount === 0) return
+
+      if (event.key === 'ArrowDown') {
+        event.preventDefault()
+        const next = focusedIndexRef.current + 1
+        focusedIndexRef.current = next >= optionsCount ? 0 : next
+        focusOptionAt(focusedIndexRef.current)
+        return
+      }
+
+      if (event.key === 'ArrowUp') {
+        event.preventDefault()
+        const prev = focusedIndexRef.current - 1
+        focusedIndexRef.current = prev < 0 ? optionsCount - 1 : prev
+        focusOptionAt(focusedIndexRef.current)
+        return
+      }
+
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        if (focusedIndexRef.current >= 0) {
+          const item = items[focusedIndexRef.current]
+          const itemId = getItemId(item)
+          onSelectedIdsChange(toggleSelectedIds(selectedIds, itemId))
+        }
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, items, selectedIds, onSelectedIdsChange, getItemId])
 
   return (
     <div className={cx('task-field', className)}>
@@ -106,6 +159,7 @@ export function SelectableMenuField<T>({
               <button
                 key={itemId}
                 type="button"
+                role="option"
                 className={cx(
                   'task-field__item',
                   selected && 'task-field__item--selected',
@@ -113,7 +167,8 @@ export function SelectableMenuField<T>({
                 )}
                 onClick={toggle}
                 disabled={itemDisabled}
-                aria-pressed={selected}
+                aria-selected={selected}
+                aria-disabled={itemDisabled}
               >
                 {getItemLabel(item)}
               </button>

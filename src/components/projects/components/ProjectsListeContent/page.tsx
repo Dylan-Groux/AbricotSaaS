@@ -23,12 +23,12 @@ function ProjectCard({ card }: { card: ProjectCardDTO }) {
             <span className="project-card__progress-label">Progression</span>
             <span className="project-card__progress-value">{card.progressPercent}%</span>
           </div>
-          <div className="project-card__progress-bar">
-            <div
-              className="project-card__progress-fill"
-              style={{ width: `${card.progressPercent}%` }}
-            />
-          </div>
+          <progress
+            className="project-card__progress-bar"
+            value={card.progressPercent}
+            max={100}
+            aria-label={`Progression du projet: ${card.progressPercent}%`}
+          />
           <p className="project-card__tasks-count">
             {card.totalUserTasks === 0
               ? 'Aucune tâche assignée'
@@ -40,7 +40,8 @@ function ProjectCard({ card }: { card: ProjectCardDTO }) {
           <p className="project-card__team-label">
             <img
               src="/images/dashboard/projects.png"
-              alt="Équipe"
+              alt=""
+              aria-hidden="true"
               className="project-card__team-icon"
             />
             Équipe ({card.members.length})
@@ -52,6 +53,7 @@ function ProjectCard({ card }: { card: ProjectCardDTO }) {
                   <span
                     className="project-card__avatar project-card__avatar--owner"
                     title={member.name ?? member.email}
+                    aria-label={`Propriétaire: ${member.name ?? member.email}`}
                   >
                     {getInitials(member.name, member.email)}
                   </span>
@@ -62,6 +64,7 @@ function ProjectCard({ card }: { card: ProjectCardDTO }) {
                   key={member.id}
                   className="project-card__avatar"
                   title={member.name ?? member.email}
+                  aria-label={member.name ?? member.email}
                 >
                   {getInitials(member.name, member.email)}
                 </span>

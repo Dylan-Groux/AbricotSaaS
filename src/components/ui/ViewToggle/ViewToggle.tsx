@@ -34,13 +34,14 @@ export function ViewToggle<T extends string>({
   const iconSize = size === 'lg' ? 16 : 14
 
   return (
-    <div className={`vt vt--${size}`}>
+    <div className={`vt vt--${size}`} role="group" aria-label="Changer de vue">
       {options.map((opt) => (
         <button
           key={opt.value}
           type="button"
           className={`vt__btn${value === opt.value ? ' vt__btn--active' : ''}`}
           onClick={() => onChange(opt.value)}
+          aria-pressed={value === opt.value}
         >
           <Image
             src={opt.iconSrc}

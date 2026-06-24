@@ -1,7 +1,12 @@
-import type { AuthResponseData, AuthCredentials } from '@/lib/schemas/auth.schema'
+import type { UpdateProfilePayloadDTO } from '@/features/auth/type'
+import type {
+  AuthResponseData,
+  AuthCredentials,
+  UpdatedProfilResponseData,
+} from '@/lib/schemas/auth.schema'
 
-import { AuthResponseDataSchema } from '@/lib/schemas/auth.schema'
-import { apiPost } from '@/services/api'
+import { AuthResponseDataSchema, UpdatedProfilResponseDataSchema } from '@/lib/schemas/auth.schema'
+import { apiPost, apiPut } from '@/services/api'
 
 /**
  * Service métier pour l'authentification.
@@ -23,4 +28,14 @@ export async function login(credentials: AuthCredentials): Promise<AuthResponseD
  */
 export async function register(data: AuthCredentials): Promise<AuthResponseData> {
   return apiPost('/api/auth/register', data, AuthResponseDataSchema)
+}
+
+/**
+ * Met à jour le profil de l'utilisateur connecté.
+ * @endpoint PUT /api/auth/profile
+ */
+export async function updateProfile(
+  data: UpdateProfilePayloadDTO,
+): Promise<UpdatedProfilResponseData> {
+  return apiPut('/api/auth/profile', data, UpdatedProfilResponseDataSchema)
 }

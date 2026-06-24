@@ -35,22 +35,34 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
     // Retourne 'list' si rien n'est sauvegardé (première visite ou localStorage vidé).
     return (localStorage.getItem('dashboardViewMode') as ViewMode) ?? 'list'
   })
+  const [searchQuery, setSearchQuery] = useState('')
 
   const handleViewChange = useCallback((mode: ViewMode) => {
     localStorage.setItem('dashboardViewMode', mode)
     setViewMode(mode)
   }, [])
 
+  const filteredTasks = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase()
+    if (!query) return tasks
+
+    return tasks.filter((task) => {
+      const title = task.title.toLowerCase()
+      const description = (task.description ?? '').toLowerCase()
+      return title.includes(query) || description.includes(query)
+    })
+  }, [tasks, searchQuery])
+
   const tasksByStatus = useMemo(
     () =>
-      tasks.reduce<Record<TaskStatus, ProjectEmbeddedTask[]>>(
+      filteredTasks.reduce<Record<TaskStatus, ProjectEmbeddedTask[]>>(
         (acc, task) => {
           acc[task.status].push(task)
           return acc
         },
         { TODO: [], IN_PROGRESS: [], DONE: [] },
       ),
-    [tasks],
+    [filteredTasks],
   )
 
   return (
@@ -86,12 +98,28 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
             <p>Par ordre de priorité</p>
           </div>
           <div className="listing-header-right">
-            <form className="search-form">
+            <form
+              className="search-form"
+              role="search"
+              onSubmit={(event) => event.preventDefault()}
+            >
               <div className="search-wrapper">
-                <input type="text" placeholder="Rechercher une tâche..." />
+                <input
+                  id="dashboard-task-search"
+                  name="task-search"
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Rechercher une tâche..."
+                  aria-label="Rechercher une tâche"
+                  autoComplete="off"
+                  spellCheck={false}
+                  enterKeyHint="search"
+                />
                 <img
                   src="./images/dashboard/search.png"
-                  alt="Loupe de recherche"
+                  alt=""
+                  aria-hidden="true"
                   className="search-icon"
                 />
               </div>
@@ -101,18 +129,18 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
           <div className="listing-data">
             {isLoading && <p>Chargement...</p>}
             <ul>
-              {tasks.map((task) => (
+              {filteredTasks.map((task) => (
                 <li key={task.id} className="dashboard-card">
                   <strong className="dashboard-card-title">{task.title}</strong>
                   <span className="dashboard-card-description">{task.description ?? '—'}</span>
                   <div className="dashboard-card-meta">
                     <span className="dashboard-card-meta-unit">
-                      <img src="./images/dashboard/projects.png" alt="Icône Projet" />
+                      <img src="./images/dashboard/projects.png" alt="" aria-hidden="true" />
                       {task.project?.name ?? '—'}
                     </span>
                     <p> | </p>
                     <span className="dashboard-card-meta-unit">
-                      <img src="./images/dashboard/date.png" alt="Icône Calendrier" />
+                      <img src="./images/dashboard/date.png" alt="" aria-hidden="true" />
                       {task.createdAt.toLocaleDateString('fr-FR', {
                         day: 'numeric',
                         month: 'long',
@@ -120,7 +148,7 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
                     </span>
                     <p> | </p>
                     <span className="dashboard-card-meta-unit">
-                      <img src="./images/dashboard/comments.png" alt="Icône Commentaires" />
+                      <img src="./images/dashboard/comments.png" alt="" aria-hidden="true" />
                       {task.comments.length}
                     </span>
                   </div>
@@ -133,6 +161,7 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
                 </li>
               ))}
             </ul>
+            {!isLoading && filteredTasks.length === 0 && <p>Aucune tâche trouvée.</p>}
           </div>
         </div>
       )}
@@ -163,12 +192,12 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
                     </span>
                     <div className="dashboard-card-meta-kanban">
                       <span className="dashboard-card-meta-unit-kanban">
-                        <img src="./images/dashboard/projects.png" alt="Icône Projet" />
+                        <img src="./images/dashboard/projects.png" alt="" aria-hidden="true" />
                         {task.project?.name ?? '—'}
                       </span>
                       <p> | </p>
                       <span className="dashboard-card-meta-unit-kanban">
-                        <img src="./images/dashboard/date.png" alt="Icône Calendrier" />
+                        <img src="./images/dashboard/date.png" alt="" aria-hidden="true" />
                         {task.createdAt.toLocaleDateString('fr-FR', {
                           day: 'numeric',
                           month: 'long',
@@ -176,7 +205,7 @@ export function DashboardListeContent({ tasks, isLoading }: DashboardListeConten
                       </span>
                       <p> | </p>
                       <span className="dashboard-card-meta-unit-kanban">
-                        <img src="./images/dashboard/comments.png" alt="Icône Commentaires" />
+                        <img src="./images/dashboard/comments.png" alt="" aria-hidden="true" />
                         {task.comments.length}
                       </span>
                     </div>

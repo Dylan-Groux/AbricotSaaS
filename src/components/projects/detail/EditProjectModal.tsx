@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import type { Project } from '@/lib/schemas/project.schema'
 
 import { useUpdateProject } from '@/features/projects/hooks/useUpdateProject'
+import { useAccessibleModal } from '@/hooks/useAccessibleModal'
 import './EditProjectModal.css'
 
 interface EditProjectModalProps {
@@ -25,24 +26,11 @@ export function EditProjectModal({
   const [name, setName] = useState(initialName)
   const [description, setDescription] = useState(initialDescription ?? '')
   const { handleUpdateProject, isSubmitting } = useUpdateProject(projectId)
-
-  useEffect(() => {
-    const { overflow } = document.body.style
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = overflow
-    }
-  }, [])
-
-  useEffect(() => {
-    function onEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !isSubmitting) onClose()
-    }
-    document.addEventListener('keydown', onEscape)
-    return () => {
-      document.removeEventListener('keydown', onEscape)
-    }
-  }, [isSubmitting, onClose])
+  const { panelRef } = useAccessibleModal({
+    isOpen: true,
+    onClose,
+    disableClose: isSubmitting,
+  })
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -58,14 +46,17 @@ export function EditProjectModal({
   return (
     <div className="edit-project-modal" onMouseDown={onClose}>
       <section
+        ref={panelRef}
         className="edit-project-modal__panel"
         role="dialog"
         aria-modal="true"
-        aria-label="Modifier le projet"
+        aria-labelledby="edit-project-modal-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <header className="edit-project-modal__header">
-          <h3 className="edit-project-modal__title">Modifier le projet</h3>
+          <h3 id="edit-project-modal-title" className="edit-project-modal__title">
+            Modifier le projet
+          </h3>
           <button
             type="button"
             className="edit-project-modal__close"
